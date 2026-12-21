@@ -15,6 +15,24 @@
       .replace(/'/g, "&#39;");
   }
 
+  const RATING_MAP = {
+    "五星": 5,
+    "四星": 4,
+    "三星": 3,
+    "两星": 2,
+    "二星": 2,
+    "一星": 1,
+  };
+
+  function ratingScore(value) {
+    const text = String(value || "").replace(/^[，,、:：\s]+/, "");
+    for (const [label, score] of Object.entries(RATING_MAP)) {
+      if (text.includes(label)) return score;
+    }
+    const match = text.match(/([1-5])\s*星/);
+    return match ? Number(match[1]) : 0;
+  }
+
   function setStatus(text, isError) {
     const el = document.getElementById("sync-status");
     if (!el) return;
@@ -39,13 +57,16 @@
     let total = 0;
     const html = (guideData.sections || [])
       .map((section) => {
-        const entries = (section.entries || []).filter((entry) => {
-          if (!q) return true;
-          return (
-            entry.name.toLowerCase().includes(q) ||
-            (entry.content || "").toLowerCase().includes(q)
-          );
-        });
+        const entries = (section.entries || [])
+          .filter((entry) => {
+            if (!q) return true;
+            return (
+              entry.name.toLowerCase().includes(q) ||
+              (entry.content || "").toLowerCase().includes(q)
+            );
+          })
+          .slice()
+          .sort((a, b) => ratingScore(b.rating_text) - ratingScore(a.rating_text));
         if (!entries.length) return "";
         total += entries.length;
         const items = entries
