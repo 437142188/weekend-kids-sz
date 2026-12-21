@@ -449,6 +449,101 @@ h1 {
 
 .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 
+.preference-section {
+  margin-top: 36px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 22px 24px;
+  box-shadow: var(--shadow);
+  scroll-margin-top: 20px;
+}
+
+.preference-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.preference-head h2 { margin: 0; font-size: 18px; }
+.preference-meta { font-size: 12px; color: var(--muted); }
+
+.preference-summary {
+  margin: 10px 0 18px;
+  font-size: 14px;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.preference-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.preference-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: #fffdfa;
+}
+
+.preference-card h3 { margin: 0 0 10px; font-size: 15px; }
+
+.preference-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--soft);
+}
+
+.preference-row strong { color: var(--text); font-weight: 600; }
+
+.preference-dot {
+  width: 7px;
+  height: 7px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: 0 0 auto;
+}
+
+.preference-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.preference-pill {
+  background: var(--green-soft);
+  color: #547d5c;
+  border-radius: 999px;
+  padding: 5px 12px;
+}
+
+.preference-toggle {
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--soft);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 12px;
+}
+
+.preference-section.is-collapsed .preference-grid,
+.preference-section.is-collapsed .preference-foot { display: none; }
+
 .inspiration {
   margin-top: 36px;
   background: var(--card);

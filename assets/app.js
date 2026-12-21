@@ -5,6 +5,7 @@
   const GITHUB_DATA_URL =
     "https://437142188.github.io/weekend-kids-sz/data/recommendations.json";
   const PLACES_URL = "data/places.json";
+  const GUIDE_URL = "data/guide.json";
   const KEY_HIDDEN = "kidguide_hidden_v1";
   const KEY_VISITED = "kidguide_visited_v1";
   const KEY_MIGRATED = "kidguide_cloud_migrated_v1";
@@ -16,6 +17,39 @@
   let cloudReady = false;
   let placesById = new Map();
   let dataSource = "本地数据";
+
+  const PREFERENCE_DATA = {
+    summary: "自然亲水 + 草坪奔跑 + 20–35 分钟车程 + 好停车 + 半日低强度",
+    groups: [
+      {
+        title: "偏好画像",
+        rows: [
+          { lead: "20–35 分钟", text: "车程甜区" },
+          { lead: "草坪 / 亲水", text: "五星高频" },
+          { lead: "半日低强度", text: "最舒服" },
+          { lead: "免费 / 低费", text: "更愿意复刷" },
+        ],
+      },
+      {
+        title: "主要关注点",
+        rows: [
+          { text: "停车：少预约、费用清楚、有备用点" },
+          { text: "孩子：推车友好、能跑能玩水、有洗手间" },
+          { text: "节奏：9 点出发，午饭后或 14 点前到家" },
+          { text: "天气：晴户外，雨 / 高温转室内" },
+        ],
+      },
+      {
+        title: "体验提升建议",
+        rows: [
+          { text: "给推荐卡加偏好标签，一眼看懂适不适合" },
+          { text: "加车程筛选和强度标识，减少翻卡片" },
+          { text: "停车分「易停 / 需预约 / 紧张」三级" },
+          { text: "出发前提醒：防虫、防晒、玩水服、预约" },
+        ],
+      },
+    ],
+  };
 
   /* ---------------- 本地缓存（仅作离线兜底） ---------------- */
 
@@ -528,6 +562,65 @@
     });
   }
 
+  function preferenceRowHtml(row) {
+    const lead = row.lead ? `<strong>${escapeHtml(row.lead)}</strong> · ` : "";
+    return (
+      '<div class="preference-row">' +
+      '<span class="preference-dot"></span>' +
+      `<span>${lead}${escapeHtml(row.text)}</span>` +
+      "</div>"
+    );
+  }
+
+  function renderPreferences() {
+    const wrap = document.getElementById("preference-content");
+    if (!wrap) return;
+    wrap.innerHTML =
+      '<div class="preference-head">' +
+      "<h2>我们的遛娃偏好</h2>" +
+      '<span class="preference-meta">基于 <span id="preference-count">103</span> 条历史攻略 · 云端记录</span>' +
+      "</div>" +
+      `<p class="preference-summary">${escapeHtml(PREFERENCE_DATA.summary)}</p>` +
+      '<div class="preference-grid">' +
+      PREFERENCE_DATA.groups
+        .map(
+          (group) =>
+            '<div class="preference-card">' +
+            `<h3>${escapeHtml(group.title)}</h3>` +
+            group.rows.map(preferenceRowHtml).join("") +
+            "</div>"
+        )
+        .join("") +
+      "</div>" +
+      '<div class="preference-foot">' +
+      '<span class="preference-pill">已应用 4 项 · 待确认 3 项</span>' +
+      '<button type="button" class="preference-toggle" id="preference-toggle">收起</button>' +
+      "</div>";
+
+    document.getElementById("preference-toggle").addEventListener("click", () => {
+      const section = document.getElementById("preference-section");
+      const collapsed = section.classList.toggle("is-collapsed");
+      document.getElementById("preference-toggle").textContent = collapsed
+        ? "展开"
+        : "收起";
+    });
+  }
+
+  async function updatePreferenceCount() {
+    const el = document.getElementById("preference-count");
+    if (!el) return;
+    try {
+      const data = await fetchJson(GUIDE_URL);
+      const count = (data.sections || []).reduce(
+        (sum, section) => sum + (section.entries || []).length,
+        0
+      );
+      if (count) el.textContent = String(count);
+    } catch (e) {
+      // 保留默认数量，不影响主页使用。
+    }
+  }
+
   function render(data) {
     rawData = data;
     document.getElementById("week-label").textContent =
@@ -654,6 +747,8 @@
 
   async function init() {
     bindEvents();
+    renderPreferences();
+    updatePreferenceCount();
     try {
       initCloud();
       setStatus("云端连接中…", false);
