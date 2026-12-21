@@ -501,6 +501,53 @@ h1 {
 .record-form input:first-child { grid-column: 1 / -1; }
 .record-form .tool-btn { grid-column: 1 / -1; }
 
+.request-form textarea {
+  grid-column: 1 / -1;
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fffdfa;
+  resize: vertical;
+  min-height: 64px;
+}
+
+.request-form input { grid-column: 1 / -1; }
+
+.request-item { align-items: flex-start; }
+.request-item .record-main strong { font-weight: 600; line-height: 1.6; }
+
+.request-side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.request-status {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.request-status.is-open { background: var(--accent-soft); color: var(--accent-dark); }
+.request-status.is-done { background: #f0ece6; color: #9a9085; }
+.request-status.is-week { background: var(--green-soft); color: #547d5c; }
+
+.requests-notice { display: grid; gap: 6px; }
+.requests-notice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.requests-note-content { color: #7b5a43; }
+.requests-note-match { color: #547d5c; }
+
 .record-list { display: grid; gap: 8px; margin: 14px 0; }
 
 .record-item {

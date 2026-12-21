@@ -13,6 +13,7 @@
   let rawData = null;
   let hidden = loadSet(KEY_HIDDEN);
   let visited = loadVisited();
+  let requests = [];
   let cloud = null;
   let cloudReady = false;
   let placesById = new Map();
@@ -110,7 +111,7 @@
   }
 
   async function fetchCloudRows() {
-    const [hiddenRes, visitsRes] = await Promise.all([
+    const [hiddenRes, visitsRes, requestsRes] = await Promise.all([
       cloud.database
         .from("kidguide_hidden")
         .select("place_id, place_name, created_at")
@@ -119,12 +120,18 @@
         .from("kidguide_visits")
         .select("id, place_id, place_name, visit_date, note, created_by, created_at")
         .order("created_at", { ascending: false }),
+      cloud.database
+        .from("kidguide_requests")
+        .select("id, content, author, status, created_at")
+        .order("created_at", { ascending: false }),
     ]);
     if (hiddenRes.error) throw hiddenRes.error;
     if (visitsRes.error) throw visitsRes.error;
+    if (requestsRes.error) throw requestsRes.error;
     return {
       hiddenRows: hiddenRes.data || [],
       visitRows: visitsRes.data || [],
+      requestRows: requestsRes.data || [],
     };
   }
 
@@ -177,6 +184,7 @@
         note: r.note,
         created_by: r.created_by,
       }));
+      requests = rows.requestRows;
       saveLocalCache();
       setStatus("云端已连接 · 实时共享", false);
       updateAll();
@@ -272,6 +280,141 @@
     } catch (e) {
       setStatus("清空失败，稍后刷新重试", true);
     }
+  }
+
+  /* ---------------- 家人留言 / 新需求 ---------------- */
+
+  async function addRequest(content, author) {
+    const clean = String(content || "").trim();
+    if (!clean) return;
+    const who = String(author || "").trim() || "家人";
+    requests.unshift({
+      id: null,
+      content: clean,
+      author: who,
+      status: "open",
+      created_at: new Date().toISOString(),
+      pending: true,
+    });
+    renderRequestsList();
+    if (!cloudReady) {
+      setStatus("云端未连接，留言稍后重试", true);
+      return;
+    }
+    try {
+      const { error } = await cloud.database
+        .from("kidguide_requests")
+        .insert({ content: clean, author: who });
+      if (error) throw error;
+      setStatus("留言已存盘，下周三推荐会参考", false);
+      await refreshCloud();
+    } catch (e) {
+      setStatus("留言同步失败，稍后刷新重试", true);
+    }
+  }
+
+  async function deleteRequest(id) {
+    if (id == null) return;
+    if (!cloudReady) return;
+    try {
+      const { error } = await cloud.database
+        .from("kidguide_requests")
+        .delete()
+        .eq("id", Number(id));
+      if (error) throw error;
+      await refreshCloud();
+    } catch (e) {
+      setStatus("删除失败，稍后刷新重试", true);
+    }
+  }
+
+  async function markRequestConsidered(id) {
+    if (id == null || !cloudReady) return;
+    try {
+      const { error } = await cloud.database
+        .from("kidguide_requests")
+        .update({ status: "considered" })
+        .eq("id", Number(id));
+      if (error) throw error;
+      await refreshCloud();
+    } catch (e) {
+      setStatus("标记失败，稍后刷新重试", true);
+    }
+  }
+
+  function consideredContents() {
+    const list = (rawData && rawData.family_requests) || [];
+    return new Set(list.map((r) => String(r.content || "").trim()));
+  }
+
+  function renderRequestsList() {
+    const list = document.getElementById("requests-list");
+    const countEl = document.getElementById("requests-count");
+    const openCount = requests.filter((r) => r.status === "open").length;
+    if (countEl) countEl.textContent = String(openCount);
+    if (!list) return;
+    if (!requests.length) {
+      list.innerHTML =
+        '<p class="section-note">还没有留言。想到什么需求就写一条吧。</p>';
+      return;
+    }
+    const considered = consideredContents();
+    list.innerHTML = requests
+      .map((r, i) => {
+        const key = r.id != null ? String(r.id) : `local-${i}`;
+        const inWeek = considered.has(String(r.content || "").trim());
+        const statusChip = inWeek
+          ? '<span class="request-status is-week">本周已参考</span>'
+          : r.status === "considered"
+            ? '<span class="request-status is-done">已参考</span>'
+            : '<span class="request-status is-open">待参考</span>';
+        const date = String(r.created_at || "").slice(0, 10);
+        const doneBtn =
+          r.id != null && r.status === "open" && !inWeek
+            ? `<button type="button" class="mini-btn" data-done-req="${escapeHtml(key)}">标记已参考</button>`
+            : "";
+        return (
+          '<div class="record-item request-item">' +
+          '<div class="record-main">' +
+          `<strong>${escapeHtml(r.content)}</strong>` +
+          `<span class="record-meta">${escapeHtml(r.author || "家人")} · ${escapeHtml(date)}${r.pending ? " · 同步中" : ""}</span>` +
+          "</div>" +
+          '<div class="request-side">' +
+          statusChip +
+          doneBtn +
+          `<button type="button" class="icon-btn" data-del-req="${escapeHtml(key)}" aria-label="删除">×</button>` +
+          "</div>" +
+          "</div>"
+        );
+      })
+      .join("");
+  }
+
+  function renderRequestsNote(data) {
+    const el = document.getElementById("requests-note");
+    if (!el) return;
+    const list = data.family_requests || [];
+    if (!list.length) {
+      el.hidden = true;
+      el.innerHTML = "";
+      return;
+    }
+    const rows = list
+      .map((r) => {
+        const matched = (r.matched_places || []).join("、");
+        return (
+          '<div class="requests-note-row">' +
+          `<span class="requests-note-content">「${escapeHtml(r.content)}」</span>` +
+          (matched
+            ? `<span class="requests-note-match">已安排：${escapeHtml(matched)}</span>`
+            : '<span class="requests-note-match">暂未匹配到合适地点，会继续留意</span>') +
+          "</div>"
+        );
+      })
+      .join("");
+    el.innerHTML =
+      `<strong>本周推荐已参考 ${list.length} 条家人留言</strong>` + rows;
+    el.hidden = false;
   }
 
   /* ---------------- 页面渲染 ---------------- */
@@ -555,6 +698,7 @@
     if (rawData) render(rawData);
     renderVisitedList();
     renderHiddenList();
+    renderRequestsList();
   }
 
   function openModal(id) {
@@ -562,6 +706,7 @@
     modal.hidden = false;
     if (id === "visited-modal") renderVisitedList();
     if (id === "hidden-modal") renderHiddenList();
+    if (id === "requests-modal") renderRequestsList();
   }
 
   function closeModal(id) {
@@ -602,11 +747,37 @@
 
     document.getElementById("open-visited").addEventListener("click", () => openModal("visited-modal"));
     document.getElementById("manage-hidden").addEventListener("click", () => openModal("hidden-modal"));
+    document.getElementById("open-requests").addEventListener("click", () => openModal("requests-modal"));
 
     document.querySelectorAll("[data-close]").forEach((el) => {
       el.addEventListener("click", () =>
-        closeModal(el.getAttribute("data-close") === "visited" ? "visited-modal" : "hidden-modal")
+        closeModal(el.getAttribute("data-close") + "-modal")
       );
+    });
+
+    document.getElementById("requests-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      addRequest(
+        document.getElementById("request-content").value,
+        document.getElementById("request-author").value
+      );
+      e.target.reset();
+    });
+
+    document.getElementById("requests-list").addEventListener("click", (e) => {
+      const del = e.target.closest("[data-del-req]");
+      if (del) {
+        const key = del.getAttribute("data-del-req");
+        if (key.startsWith("local-")) {
+          requests.splice(Number(key.slice(6)), 1);
+          renderRequestsList();
+        } else {
+          deleteRequest(key);
+        }
+        return;
+      }
+      const done = e.target.closest("[data-done-req]");
+      if (done) markRequestConsidered(done.getAttribute("data-done-req"));
     });
 
     document.getElementById("visited-form").addEventListener("submit", (e) => {
@@ -767,8 +938,10 @@
       `本周推荐生成于 ${generated}，数据来源：${dataSource}。地点库覆盖上水径 60 分钟车程内。`;
     document.getElementById("hidden-count").textContent = String(hidden.size);
     inspirationHtml(data);
+    renderRequestsNote(data);
     renderVisitedList();
     renderHiddenList();
+    renderRequestsList();
   }
 
   async function fetchJson(url) {

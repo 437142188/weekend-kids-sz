@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="深圳龙岗上水径出发，每周三更新的周末遛娃推荐。考虑天气、车程与3岁小朋友的节奏，优先推荐没去过的地方。" />
   <title>周末遛娃指南 · 上水径出发</title>
-  <link rel="stylesheet" href="assets/style.css?v=20261221d" />
+  <link rel="stylesheet" href="assets/style.css?v=20261221e" />
 </head>
 <body>
   <div class="page">
@@ -18,10 +18,12 @@
 
     <main>
       <section class="notice" id="trip-note"></section>
+      <section class="notice requests-notice" id="requests-note" hidden></section>
 
       <div class="toolbar">
         <button type="button" class="tool-btn" id="open-visited">记录去过的地方</button>
         <button type="button" class="tool-btn ghost" id="manage-hidden">不再推荐清单 <span id="hidden-count">0</span></button>
+        <button type="button" class="tool-btn" id="open-requests">留言提需求 <span id="requests-count">0</span></button>
         <a class="tool-btn ghost" href="guide.html">遛娃攻略</a>
         <a class="tool-btn ghost" href="#preference-section">偏好分析</a>
         <span class="sync-status" id="sync-status">云端连接中…</span>
@@ -95,8 +97,27 @@
     </div>
   </div>
 
+  <!-- 家人留言 / 新需求面板 -->
+  <div class="modal" id="requests-modal" hidden>
+    <div class="modal-backdrop" data-close="requests"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2>家人留言 · 新需求</h2>
+        <button type="button" class="icon-btn" data-close="requests" aria-label="关闭">×</button>
+      </div>
+      <p class="section-note">把想去的地方、想玩的类型或任何要求写下来（如「想找个能玩沙的」「这周想近一点」）。留言保存在云端、家人共享，每周三生成推荐时会自动参考。</p>
+      <form id="requests-form" class="record-form request-form">
+        <textarea id="request-content" rows="3" maxlength="500" placeholder="写下新需求，如：想找一个能玩水、有树荫的地方" required></textarea>
+        <input type="text" id="request-author" maxlength="20" placeholder="署名（可选，默认「家人」）" />
+        <button type="submit" class="tool-btn">提交留言</button>
+      </form>
+      <div id="requests-list" class="record-list"></div>
+      <p class="section-note">「待参考」的留言会在下次生成推荐时纳入考虑；被参考后这里会显示「本周已参考」。也可以手动标记已参考或删除。</p>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
-  <script src="assets/cloud-config.js?v=20261221d"></script>
-  <script src="assets/app.js?v=20261221d"></script>
+  <script src="assets/cloud-config.js?v=20261221e"></script>
+  <script src="assets/app.js?v=20261221e"></script>
 </body>
 </html>

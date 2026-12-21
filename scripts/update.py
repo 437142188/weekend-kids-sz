@@ -6,6 +6,7 @@
 - data/places.json：人工校核的候选地点库（车程均在 60 分钟内）
 - data/visited.json：已经去过的地方，生成时会降权
 - data/xhs_posts.json：小红书公开帖子检索结果（可选，失败时降级）
+- 云端 kidguide_requests：家人在网页留言窗口提的新需求（可选，失败时降级）
 
 输出：data/recommendations.json，静态页面直接读取。
 """
@@ -13,6 +14,7 @@
 import datetime
 import hashlib
 import json
+import re
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -21,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PLACES_PATH = ROOT / "data" / "places.json"
 VISITED_PATH = ROOT / "data" / "visited.json"
 XHS_PATH = ROOT / "data" / "xhs_posts.json"
+CLOUD_CONFIG_PATH = ROOT / "assets" / "cloud-config.js"
 OUTPUT_PATH = ROOT / "data" / "recommendations.json"
 
 TZ = datetime.timezone(datetime.timedelta(hours=8))
@@ -134,8 +137,104 @@ def was_visited(place: dict, visited_names: set[str]) -> bool:
     return False
 
 
+def load_cloud_config() -> dict[str, str]:
+    """从前端公开配置读取 endpoint 与 publishableKey（均为公开值，不含密钥）。"""
+    text = CLOUD_CONFIG_PATH.read_text(encoding="utf-8")
+    endpoint = re.search(r'endpoint:\s*"([^"]+)"', text)
+    key = re.search(r'publishableKey:\s*"([^"]+)"', text)
+    if not endpoint or not key:
+        raise ValueError("cloud-config.js 缺少 endpoint 或 publishableKey")
+    return {"endpoint": endpoint.group(1).rstrip("/"), "key": key.group(1)}
+
+
+def fetch_family_requests() -> list[dict]:
+    """读取云端「待参考」的家人留言；失败时降级为空列表，不影响每周更新。"""
+    try:
+        cfg = load_cloud_config()
+        query = urllib.parse.urlencode({
+            "status": "eq.open",
+            "select": "id,content,author,created_at",
+            "order": "created_at.desc",
+        })
+        url = f"{cfg['endpoint']}/.cloud/database/rest/kidguide_requests?{query}"
+        req = urllib.request.Request(url, headers={
+            "x-wb-webapp-access-key": cfg["key"],
+            "Accept": "application/json",
+        })
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            rows = json.loads(resp.read().decode("utf-8"))
+        print(f"[update] 读取到 {len(rows)} 条家人留言")
+        return rows
+    except Exception as exc:
+        print(f"[update] 家人留言读取失败，本次忽略: {exc}")
+        return []
+
+
+# 留言关键词 -> 地点匹配规则。
+# ("text", 目标词)：地点文本包含任一词；("indoor",)：室内/室内外结合；
+# ("near",)：车程 <= 20 分钟；("free",)：免费。
+REQUEST_RULES: list[tuple[tuple[str, ...], tuple]] = [
+    (("玩水", "戏水", "游泳", "溯溪", "浅水"), ("text", ("戏水", "玩水", "浅水", "水库", "湖", "溪"))),
+    (("草坪", "草地", "奔跑", "放电", "野餐", "帐篷", "露营"), ("text", ("草坪", "草地", "野餐", "帐篷", "露营"))),
+    (("玩沙", "沙池", "沙子"), ("text", ("沙",))),
+    (("动物", "农场", "萌宠", "喂"), ("text", ("动物", "农场", "萌宠", "喂"))),
+    (("室内", "下雨", "雨天", "太热", "高温", "空调", "商场"), ("indoor",)),
+    (("免费", "便宜", "省钱", "不花钱"), ("free",)),
+    (("近一点", "近一些", "近点", "不想开太久", "车程短", "别太远"), ("near",)),
+    (("推车", "婴儿车"), ("text", ("推车友好",))),
+    (("滑梯", "游乐", "乐园"), ("text", ("滑梯", "游乐", "乐园", "儿童"))),
+    (("海边", "沙滩", "看海"), ("text", ("海", "沙滩"))),
+    (("爬山", "徒步", "郊野"), ("text", ("山", "徒步", "郊野"))),
+    (("人少", "安静", "不挤", "清静"), ("text", ("人少", "安静", "清静"))),
+    (("树荫", "遮阳", "不晒"), ("text", ("树荫", "遮阳"))),
+]
+
+
+def place_text(place: dict) -> str:
+    return " ".join([
+        place.get("name", ""),
+        place.get("area", ""),
+        place.get("category", ""),
+        " ".join(place.get("tags", [])),
+        place.get("why", ""),
+        place.get("cost", ""),
+        place.get("parking", ""),
+    ])
+
+
+def request_matches(place: dict, content: str) -> bool:
+    """判断地点是否回应某条留言：点名地点/区域，或关键词规则命中。"""
+    content = str(content or "")
+    if not content.strip():
+        return False
+    if place.get("name") and place["name"] in content:
+        return True
+    area = place.get("area", "")
+    for token in re.split(r"[·\s/]+", area):
+        if len(token) >= 2 and token in content:
+            return True
+    text = place_text(place)
+    for triggers, rule in REQUEST_RULES:
+        if not any(t in content for t in triggers):
+            continue
+        if rule[0] == "text":
+            if any(target in text for target in rule[1]):
+                return True
+        elif rule[0] == "indoor":
+            if place.get("category") in ("室内", "室内外结合"):
+                return True
+        elif rule[0] == "near":
+            if place.get("drive_min", 99) <= 20:
+                return True
+        elif rule[0] == "free":
+            if str(place.get("cost", "")).startswith("免费"):
+                return True
+    return False
+
+
 def score_place(place: dict, weather: dict | None, date_key: str,
-                posts: list[dict], visited_names: set[str]) -> tuple[int, list[str]]:
+                posts: list[dict], visited_names: set[str],
+                requests: list[dict] | None = None) -> tuple[int, list[str]]:
     score = 0
     notes: list[str] = []
     is_indoor = place["category"] == "室内"
@@ -165,6 +264,18 @@ def score_place(place: dict, weather: dict | None, date_key: str,
         score -= 80
         notes.append("去过，优先让位")
 
+    # 家人留言：命中的需求加分（最多按 2 条计），点名想去的额外提示
+    matched_requests = [
+        r for r in (requests or []) if request_matches(place, r.get("content", ""))
+    ]
+    if matched_requests:
+        score += min(len(matched_requests), 2) * 30
+        if any(place.get("name") and place["name"] in r.get("content", "")
+               for r in matched_requests):
+            notes.append("家人留言点名想去")
+        else:
+            notes.append("回应家人留言，优先安排")
+
     score += max(0, (40 - place["drive_min"])) // 2
     score += place.get("age_fit", 3) * 4
 
@@ -185,10 +296,12 @@ def score_place(place: dict, weather: dict | None, date_key: str,
 
 def build_day(date: datetime.date, weather: dict | None, places: list[dict],
               posts: list[dict], link_map: dict[str, str], visited_names: set[str],
-              exclude_ids: set[str] | None = None) -> dict:
+              exclude_ids: set[str] | None = None,
+              requests: list[dict] | None = None) -> dict:
     scored = []
     for place in places:
-        score, notes = score_place(place, weather, date.isoformat(), posts, visited_names)
+        score, notes = score_place(place, weather, date.isoformat(), posts,
+                                   visited_names, requests)
         item = dict(place)
         item["score"] = score
         item["weather_note"] = "；".join(notes)
@@ -246,24 +359,50 @@ def main() -> None:
     weather_by_date = fetch_weather(home["lat"], home["lon"])
     posts, link_map = load_xhs_context()
     visited_names = load_visited_names()
+    requests = fetch_family_requests()
 
     saturday_day = build_day(
         saturday, weather_by_date.get(saturday.isoformat()), places, posts,
-        link_map, visited_names,
+        link_map, visited_names, requests=requests,
     )
     saturday_top = {p["id"] for p in saturday_day["recommendations"][:3]}
     sunday_day = build_day(
         sunday, weather_by_date.get(sunday.isoformat()), places, posts,
-        link_map, visited_names, exclude_ids=saturday_top,
+        link_map, visited_names, exclude_ids=saturday_top, requests=requests,
     )
     days = [saturday_day, sunday_day]
+
+    # 汇总每条留言在本周推荐中的落点，供首页展示「本周已参考」
+    chosen_places: list[dict] = []
+    seen_ids: set[str] = set()
+    for day in days:
+        for p in day["recommendations"]:
+            if p["id"] not in seen_ids:
+                seen_ids.add(p["id"])
+                chosen_places.append(p)
+    family_requests = [
+        {
+            "content": r.get("content", ""),
+            "author": r.get("author", "家人"),
+            "matched_places": [
+                p["name"] for p in chosen_places
+                if request_matches(p, r.get("content", ""))
+            ],
+        }
+        for r in requests
+    ]
+
+    trip_note = "单程车程均为预估，周末可能更久；下雨天已优先推荐室内场所。"
+    if family_requests:
+        trip_note += f" 已参考 {len(family_requests)} 条家人留言。"
 
     payload = {
         "generated_at": now.isoformat(timespec="seconds"),
         "week_label": f"{saturday.month}月{saturday.day}日 - {sunday.month}月{sunday.day}日",
         "home": home["name"],
         "weather_source": "Open-Meteo（周三预报，出发前请复核实时天气）",
-        "trip_note": "单程车程均为预估，周末可能更久；下雨天已优先推荐室内场所。",
+        "trip_note": trip_note,
+        "family_requests": family_requests,
         "days": days,
         "xhs_posts": posts[:6],
     }
@@ -271,6 +410,8 @@ def main() -> None:
         json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     print(f"[update] 已生成 {OUTPUT_PATH}，周末：{payload['week_label']}")
+    for r in family_requests:
+        print(f"  留言「{r['content']}」-> {'、'.join(r['matched_places']) or '本周未匹配'}")
     for day in days:
         print(f"  {day['weekday']} {day['label']}：{day['weather_summary']}")
         print("    " + "、".join(
