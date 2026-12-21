@@ -1,16 +1,44 @@
 # 周末遛娃指南（深圳龙岗上水径）
 
-一个公开可访问的静态网页：每周三自动更新本周六、周日的遛娃推荐。从深圳龙岗上水径出发，单程车程不超过 1 小时，考虑天气、3 岁孩子的作息和半天行程（9:00 出发，12:00–14:00 到家），每天给出 6 个备选。
+**线上分享链接（云端共享版）**：https://weekend-kids-sz.app.workbuddy.host/?sharecode=3VOCPS7NKH
+
+一个公开可访问的静态网页：每周三自动更新本周六、周日的遛娃推荐。从深圳龙岗上水径出发，单程车程不超过 1 小时，考虑天气和 3 岁孩子的节奏，每天给出 6 个备选。下雨天优先推荐室内场所，优先推荐没去过的地方，并显示自驾停车建议。
 
 ## 它是怎么工作的
 
-- `data/places.json`：人工校核的候选地点库，包含车程、室内/户外、适合年龄、费用、雨天备选等。
+- `data/places.json`：人工校核的候选地点库，包含车程、室内/户外、适合年龄、费用、停车建议、是否去过等。
+- `data/visited.json`：来自《温馨小家遛娃攻略》的已去过地点清单，生成推荐时这些地点会降权，优先推荐没去过的地方。
 - `data/xhs_posts.json`：通过公开搜索引擎检索到的小红书公开帖子，以及各地点的小红书站内搜索入口。检索失败时自动降级，不影响主流程。
-- `scripts/update.py`：调用免费的 Open-Meteo 获取上水径本周六/周日的天气，按天气匹配度、车程、3 岁适配度打分，生成 `data/recommendations.json`。
-- `.github/workflows/weekly.yml`：每周三北京时间 9:00 自动运行上面两个脚本并提交数据。
-- `index.html` + `assets/`：纯静态页面，读取 `data/recommendations.json` 渲染，无需后端。
+- `scripts/update.py`：调用免费的 Open-Meteo 获取上水径本周六/周日的天气，按天气匹配度、车程、3 岁适配度、是否去过打分，生成 `data/recommendations.json`。大概率下雨时全部推荐室内场所。
+- `.github/workflows/weekly.yml`：每周三北京时间 9:00 自动运行上面两个脚本并提交数据，更新 GitHub Pages 旧版。
+- WorkBuddy 定时任务「遛娃指南每周三更新新链接」：每周三北京时间 9:00 运行同样的脚本，并重新发布到同一个应用 ID，更新家人使用的云端共享版；分享链接不变。
+- `index.html` + `assets/`：静态页面，读取 `data/recommendations.json` 渲染；勾选与去过记录通过 WorkBuddy 云服务保存到云端，家人之间共享。
+- `assets/cloud-config.js`：由云服务 `publicConfig` 生成的公开配置，只含前端可公开的 endpoint / publishableKey，不含任何密钥。
+- `guide.html` + `data/guide.json` + `assets/guide.js`：遛娃攻略入口，集中展示 103 条历史攻略（来自 PDF）和之后新增的云端攻略。
 
-GitHub Pages 直接从 `main` 分支根目录发布，任何人都可以浏览。
+GitHub Pages 仍可直接从 `main` 分支根目录发布纯静态版；若要使用**云端共享记录**，需通过 WorkBuddy 发布应用（复用同一个应用 ID，保持云端 Origin 一致）。
+
+## 每周自动更新新链接
+
+家人使用的云端共享版优先读取 GitHub Pages 的公开推荐数据：`https://437142188.github.io/weekend-kids-sz/data/recommendations.json`，本地 `data/recommendations.json` 只作为网络失败时的兜底。这样 GitHub Actions 每周三在云端生成新数据后，新链接打开即可看到最新推荐，**不需要本地电脑开机，也不需要重新发布**。页面每 10 分钟检查一次数据版本，长时间开着也会自动刷新。
+
+前端会用本地 `data/places.json` 补齐 GitHub 旧版脚本缺失的停车、去过标记，并做雨天室内优先、去过地点后排的二次排序。原 WorkBuddy 定时任务已暂停，仅在需要强制重新发布时手动启用。
+
+## 个性化功能（云端共享）
+
+页面顶部有两个按钮：
+
+- **记录去过的地方**：添加玩过的地点（名称/日期/备注），也可在卡片上点「记录去过」快速记录。记录写入云端表 `kidguide_visits`，家人打开同一个链接都能看到，当天玩回来记一笔即可。
+- **不再推荐清单**：在卡片上勾选「不再推荐」，该地点会变灰并标记，不会再作为推荐候选；在清单面板里可以恢复。记录写入云端表 `kidguide_hidden`，所有人共享。
+
+页面每 15 秒自动同步一次，切换回页面时也会刷新，因此别人勾选后你不用手动刷新也能看到。两个面板仍支持**导出 JSON** 备份；如需把新去过地点整合进生成脚本的 `data/visited.json`，把导出的 JSON 交给助手即可。清理浏览器数据不会丢失云端记录。
+
+## 遛娃攻略入口
+
+首页工具栏的「遛娃攻略」打开 `guide.html`，一页看全：
+
+- **历史攻略**：从《温馨小家遛娃攻略.pdf》整理出的 103 条记录，按公园/场馆、商场、周边路线分组，每个地点可展开看停车、耗时和体验原文，支持关键词搜索。
+- **新增攻略**：点「写一篇新攻略」填写标题、日期、地点和正文，保存到云端表 `kidguide_guides`，家人共享，之后打开还在。这样"之前和之后"的攻略都在同一个入口。
 
 ## 本地运行
 
@@ -45,9 +73,11 @@ git push -u origin "https://<你的用户名>:<TOKEN>@github.com/<你的用户�
 
 ## 自定义
 
-- 想增加/删除地点：编辑 `data/places.json`，保持字段结构一致即可。
+- 想增加/删除地点：编辑 `data/places.json`，保持字段结构一致即可（含 `parking`、`visited` 字段）。
+- 想更新去过清单：编辑 `data/visited.json`，或把页面导出的记录 JSON 交给助手整合。
 - 想调整推荐数量：修改 `scripts/update.py` 中 `chosen = ...[:6]` 的数字。
-- 想换更新时间：修改 `.github/workflows/weekly.yml` 里的 cron（当前为 UTC 01:00，即北京时间周三 09:00）。
+- 想换更新时间：WorkBuddy 定时任务和 `.github/workflows/weekly.yml` 都要改（当前均为北京时间周三 09:00）。
+- 想改下雨判定：修改 `scripts/update.py` 里的 `is_rainy()`（当前为降水概率 ≥60%，或明显降雨天气且概率 ≥40%）。
 
 ## 数据说明与限制
 

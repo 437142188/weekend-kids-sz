@@ -2,6 +2,242 @@
   "use strict";
 
   const DATA_URL = "data/recommendations.json";
+  const GITHUB_DATA_URL =
+    "https://437142188.github.io/weekend-kids-sz/data/recommendations.json";
+  const PLACES_URL = "data/places.json";
+  const KEY_HIDDEN = "kidguide_hidden_v1";
+  const KEY_VISITED = "kidguide_visited_v1";
+  const KEY_MIGRATED = "kidguide_cloud_migrated_v1";
+
+  let rawData = null;
+  let hidden = loadSet(KEY_HIDDEN);
+  let visited = loadVisited();
+  let cloud = null;
+  let cloudReady = false;
+  let placesById = new Map();
+  let dataSource = "本地数据";
+
+  /* ---------------- 本地缓存（仅作离线兜底） ---------------- */
+
+  function loadSet(key) {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+    } catch (e) {
+      return new Set();
+    }
+  }
+
+  function loadVisited() {
+    try {
+      const value = JSON.parse(localStorage.getItem(KEY_VISITED) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveLocalCache() {
+    localStorage.setItem(KEY_HIDDEN, JSON.stringify(Array.from(hidden)));
+    localStorage.setItem(
+      KEY_VISITED,
+      JSON.stringify(
+        visited.map((v) => ({
+          name: v.name,
+          date: v.date,
+          note: v.note,
+        }))
+      )
+    );
+  }
+
+  /* ---------------- 云端同步 ---------------- */
+
+  function setStatus(text, isError) {
+    const el = document.getElementById("sync-status");
+    if (!el) return;
+    el.textContent = text;
+    el.classList.toggle("error", Boolean(isError));
+  }
+
+  function initCloud() {
+    const cfg = window.WORKBUDDY_CLOUD_CONFIG;
+    if (!cfg || !window.WorkBuddyCloud) {
+      throw new Error("云端组件未加载");
+    }
+    cloud = window.WorkBuddyCloud.createWorkBuddyCloud({
+      endpoint: cfg.endpoint,
+      oauthRelayBaseUrl: cfg.oauthRelayBaseUrl,
+      publishableKey: cfg.publishableKey,
+    });
+    cloudReady = true;
+  }
+
+  async function fetchCloudRows() {
+    const [hiddenRes, visitsRes] = await Promise.all([
+      cloud.database
+        .from("kidguide_hidden")
+        .select("place_id, place_name, created_at")
+        .order("created_at", { ascending: false }),
+      cloud.database
+        .from("kidguide_visits")
+        .select("id, place_id, place_name, visit_date, note, created_by, created_at")
+        .order("created_at", { ascending: false }),
+    ]);
+    if (hiddenRes.error) throw hiddenRes.error;
+    if (visitsRes.error) throw visitsRes.error;
+    return {
+      hiddenRows: hiddenRes.data || [],
+      visitRows: visitsRes.data || [],
+    };
+  }
+
+  async function migrateLocal(rows) {
+    const localHidden = loadSet(KEY_HIDDEN);
+    const localVisited = loadVisited();
+    const cloudHidden = new Set(rows.hiddenRows.map((r) => r.place_id));
+    const cloudVisitKeys = new Set(
+      rows.visitRows.map(
+        (r) => `${r.place_name}|${r.visit_date || ""}|${r.note || ""}`
+      )
+    );
+
+    for (const id of localHidden) {
+      if (cloudHidden.has(id)) continue;
+      const { error } = await cloud.database
+        .from("kidguide_hidden")
+        .upsert({ place_id: id, place_name: placeName(id) }, { ignoreDuplicates: true });
+      if (error) throw error;
+    }
+
+    for (const item of localVisited) {
+      const key = `${item.name}|${item.date || ""}|${item.note || ""}`;
+      if (cloudVisitKeys.has(key)) continue;
+      const payload = {
+        place_name: item.name,
+        note: item.note || "",
+        created_by: "本机迁移",
+      };
+      if (item.date) payload.visit_date = item.date;
+      const { error } = await cloud.database.from("kidguide_visits").insert(payload);
+      if (error) throw error;
+    }
+  }
+
+  async function refreshCloud() {
+    if (!cloudReady) return;
+    try {
+      let rows = await fetchCloudRows();
+      if (!localStorage.getItem(KEY_MIGRATED)) {
+        await migrateLocal(rows);
+        localStorage.setItem(KEY_MIGRATED, "1");
+        rows = await fetchCloudRows();
+      }
+      hidden = new Set(rows.hiddenRows.map((r) => r.place_id));
+      visited = rows.visitRows.map((r) => ({
+        id: r.id,
+        name: r.place_name,
+        date: r.visit_date,
+        note: r.note,
+        created_by: r.created_by,
+      }));
+      saveLocalCache();
+      setStatus("云端已连接 · 实时共享", false);
+      updateAll();
+    } catch (e) {
+      setStatus("云端同步失败，稍后刷新重试", true);
+    }
+  }
+
+  async function setHidden(id, checked) {
+    if (checked) hidden.add(id);
+    else hidden.delete(id);
+    saveLocalCache();
+    renderHiddenList();
+    if (!cloudReady) return;
+    try {
+      if (checked) {
+        const { error } = await cloud.database
+          .from("kidguide_hidden")
+          .upsert({ place_id: id, place_name: placeName(id) }, { ignoreDuplicates: true });
+        if (error) throw error;
+      } else {
+        const { error } = await cloud.database
+          .from("kidguide_hidden")
+          .delete()
+          .eq("place_id", id);
+        if (error) throw error;
+      }
+      setStatus("已同步到云端", false);
+    } catch (e) {
+      setStatus("同步失败，稍后刷新重试", true);
+    }
+  }
+
+  async function addVisited(name, date, note, placeId) {
+    const clean = String(name || "").trim();
+    if (!clean) return;
+    visited.unshift({ name: clean, date: date || "", note: note || "", pending: true });
+    saveLocalCache();
+    renderVisitedList();
+    if (!cloudReady) return;
+
+    const payload = {
+      place_name: clean,
+      note: note || "",
+      created_by: "家人",
+    };
+    if (date) payload.visit_date = date;
+    if (placeId) payload.place_id = placeId;
+
+    try {
+      const { error } = await cloud.database.from("kidguide_visits").insert(payload);
+      if (error) throw error;
+      setStatus("去过记录已存盘", false);
+      await refreshCloud();
+    } catch (e) {
+      setStatus("记录同步失败，稍后刷新重试", true);
+    }
+  }
+
+  async function deleteVisited(key) {
+    if (String(key).startsWith("local-")) {
+      visited.splice(Number(String(key).slice(6)), 1);
+      saveLocalCache();
+      renderVisitedList();
+      return;
+    }
+    if (!cloudReady) return;
+    try {
+      const { error } = await cloud.database
+        .from("kidguide_visits")
+        .delete()
+        .eq("id", Number(key));
+      if (error) throw error;
+      await refreshCloud();
+    } catch (e) {
+      setStatus("删除失败，稍后刷新重试", true);
+    }
+  }
+
+  async function clearHiddenCloud() {
+    hidden.clear();
+    saveLocalCache();
+    renderHiddenList();
+    if (!cloudReady) return;
+    try {
+      const { error } = await cloud.database
+        .from("kidguide_hidden")
+        .delete()
+        .gt("id", 0);
+      if (error) throw error;
+      setStatus("清单已清空并同步", false);
+      await refreshCloud();
+    } catch (e) {
+      setStatus("清空失败，稍后刷新重试", true);
+    }
+  }
+
+  /* ---------------- 页面渲染 ---------------- */
 
   function escapeHtml(value) {
     return String(value == null ? "" : value)
@@ -33,6 +269,12 @@
     );
   }
 
+  function isCloudVisited(item) {
+    return visited.some(
+      (v) => v.name === item.name || (item.id && v.place_id === item.id)
+    );
+  }
+
   function cardHtml(item) {
     const tags = (item.tags || [])
       .map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`)
@@ -44,10 +286,16 @@
       "https://uri.amap.com/search?keyword=" +
       encodeURIComponent(item.nav_query || item.name) +
       "&city=440300";
+    const parkUrl =
+      "https://uri.amap.com/search?keyword=" +
+      encodeURIComponent((item.name || "") + " 停车场") +
+      "&city=440300";
     const xhsUrl = item.xhs_link || "#";
+    const isHidden = hidden.has(item.id);
+    const went = item.visited_before || isCloudVisited(item);
 
     return (
-      '<article class="card">' +
+      `<article class="card${isHidden ? " card-hidden" : ""}" data-id="${escapeHtml(item.id)}">` +
       '<div class="card-head">' +
       `<div class="rank">${escapeHtml(item.rank)}</div>` +
       "<div>" +
@@ -58,30 +306,32 @@
       '<div class="badges">' +
       `<span class="badge cat-${categoryClass(item.category)}">${escapeHtml(item.category)}</span>` +
       `<span class="badge drive">单程 ${escapeHtml(item.drive_range)}</span>` +
+      (went ? '<span class="badge visited">去过</span>' : "") +
       "</div>" +
       note +
       `<p class="why">${escapeHtml(item.why)}</p>` +
       '<div class="meta">' +
-      '<div class="meta-row"><span class="meta-key">建议时段</span>' +
-      `<span class="meta-value">${escapeHtml(item.best_time)}，9 点出发、12:00-14:00 到家</span></div>` +
-      '<div class="meta-row"><span class="meta-key">大致花费</span>' +
+      '<div class="meta-row"><span class="meta-key">停车</span>' +
+      `<span class="meta-value">${escapeHtml(item.parking || "周边停车场，周末建议早到")}</span></div>` +
+      '<div class="meta-row"><span class="meta-key">花费</span>' +
       `<span class="meta-value">${escapeHtml(item.cost)}</span></div>` +
-      '<div class="meta-row"><span class="meta-key">雨天备选</span>' +
-      `<span class="meta-value">${escapeHtml(item.rainy_alternative)}</span></div>` +
       "</div>" +
       `<div class="tags">${tags}</div>` +
       '<div class="links">' +
-      `<a class="link" href="${escapeHtml(xhsUrl)}" target="_blank" rel="noopener noreferrer">小红书看看最近分享</a>` +
-      `<a class="link secondary" href="${escapeHtml(navUrl)}" target="_blank" rel="noopener noreferrer">一键导航</a>` +
+      `<a class="link" href="${escapeHtml(xhsUrl)}" target="_blank" rel="noopener noreferrer">小红书看看</a>` +
+      `<a class="link secondary" href="${escapeHtml(navUrl)}" target="_blank" rel="noopener noreferrer">导航</a>` +
+      `<a class="link secondary" href="${escapeHtml(parkUrl)}" target="_blank" rel="noopener noreferrer">导航停车场</a>` +
+      "</div>" +
+      '<div class="card-actions">' +
+      `<label class="mini-check"><input type="checkbox" class="hide-toggle" data-id="${escapeHtml(item.id)}"${isHidden ? " checked" : ""} /> 不再推荐</label>` +
+      `<button type="button" class="mini-btn" data-visited="${escapeHtml(item.id)}">记录去过</button>` +
       "</div>" +
       "</article>"
     );
   }
 
   function dayHtml(day) {
-    const cards = (day.recommendations || [])
-      .map(cardHtml)
-      .join("");
+    const cards = (day.recommendations || []).map(cardHtml).join("");
     return (
       '<section class="day-block">' +
       '<div class="day-header">' +
@@ -97,28 +347,189 @@
   function inspirationHtml(data) {
     const posts = data.xhs_posts || [];
     const links = posts.length
-      ? posts.map((post) => ({
-          title: post.title,
-          url: post.url,
-        }))
+      ? posts.map((post) => ({ title: post.title, url: post.url }))
       : (data.days[0].recommendations || [])
           .slice(0, 4)
           .map((item) => ({ title: item.name, url: item.xhs_link }));
-
-    if (!links.length) return "";
+    if (!links.length) return;
     document.getElementById("inspiration").hidden = false;
     document.getElementById("inspiration-note").textContent = posts.length
       ? "以下为公开搜索到的近期分享，点击可查看原帖。"
       : "小红书帖子需登录查看，这里提供各地点的最新内容搜索入口。";
     document.getElementById("inspiration-links").innerHTML = links
-      .map(
-        (link) =>
-          `<a class="link" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.title)}</a>`
+      .map((link) =>
+        `<a class="link" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.title)}</a>`
       )
       .join("");
   }
 
+  function placeName(id) {
+    if (!rawData) return id;
+    for (const day of rawData.days || []) {
+      for (const item of day.recommendations || []) {
+        if (item.id === id) return item.name;
+      }
+    }
+    return id;
+  }
+
+  function renderVisitedList() {
+    const list = document.getElementById("visited-list");
+    if (!list) return;
+    if (!visited.length) {
+      list.innerHTML = '<p class="section-note">还没有记录。玩回来后记一笔吧。</p>';
+      return;
+    }
+    list.innerHTML = visited
+      .map((v, i) => {
+        const key = v.id != null ? String(v.id) : `local-${i}`;
+        return (
+          '<div class="record-item">' +
+          '<div class="record-main">' +
+          `<strong>${escapeHtml(v.name)}</strong>` +
+          `<span class="record-meta">${escapeHtml(v.date || "")} ${escapeHtml(v.note || "")}${v.pending ? " · 同步中" : ""}</span>` +
+          "</div>" +
+          `<button type="button" class="icon-btn" data-del-visited="${escapeHtml(key)}" aria-label="删除">×</button>` +
+          "</div>"
+        );
+      })
+      .join("");
+  }
+
+  function renderHiddenList() {
+    const list = document.getElementById("hidden-list");
+    if (!list) return;
+    document.getElementById("hidden-count").textContent = String(hidden.size);
+    if (!hidden.size) {
+      list.innerHTML = '<p class="section-note">清单是空的。</p>';
+      return;
+    }
+    list.innerHTML = Array.from(hidden)
+      .map((id) =>
+        '<div class="record-item">' +
+        `<div class="record-main"><strong>${escapeHtml(placeName(id))}</strong></div>` +
+        `<button type="button" class="icon-btn" data-del-hidden="${escapeHtml(id)}" aria-label="恢复">×</button>` +
+        "</div>"
+      )
+      .join("");
+  }
+
+  function updateAll() {
+    if (rawData) render(rawData);
+    renderVisitedList();
+    renderHiddenList();
+  }
+
+  function openModal(id) {
+    const modal = document.getElementById(id);
+    modal.hidden = false;
+    if (id === "visited-modal") renderVisitedList();
+    if (id === "hidden-modal") renderHiddenList();
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).hidden = true;
+  }
+
+  function bindEvents() {
+    document.getElementById("days").addEventListener("change", (e) => {
+      if (!e.target.classList.contains("hide-toggle")) return;
+      const id = e.target.getAttribute("data-id");
+      const card = e.target.closest(".card");
+      if (card) card.classList.toggle("card-hidden", e.target.checked);
+      setHidden(id, e.target.checked);
+    });
+
+    document.getElementById("days").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-visited]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-visited");
+      const name = placeName(id);
+      addVisited(name, "", "从推荐卡片标记", id);
+      btn.textContent = "已记录";
+      btn.disabled = true;
+    });
+
+    document.getElementById("open-visited").addEventListener("click", () => openModal("visited-modal"));
+    document.getElementById("manage-hidden").addEventListener("click", () => openModal("hidden-modal"));
+
+    document.querySelectorAll("[data-close]").forEach((el) => {
+      el.addEventListener("click", () =>
+        closeModal(el.getAttribute("data-close") === "visited" ? "visited-modal" : "hidden-modal")
+      );
+    });
+
+    document.getElementById("visited-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      addVisited(
+        document.getElementById("visited-name").value,
+        document.getElementById("visited-date").value,
+        document.getElementById("visited-note").value
+      );
+      e.target.reset();
+    });
+
+    document.getElementById("visited-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-del-visited]");
+      if (btn) deleteVisited(btn.getAttribute("data-del-visited"));
+    });
+
+    document.getElementById("hidden-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-del-hidden]");
+      if (!btn) return;
+      setHidden(btn.getAttribute("data-del-hidden"), false);
+      if (rawData) render(rawData);
+    });
+
+    document.getElementById("clear-hidden").addEventListener("click", clearHiddenCloud);
+
+    document.getElementById("export-records").addEventListener("click", () => {
+      const payload = {
+        exported_at: new Date().toISOString(),
+        visited: visited.map((v) => ({ name: v.name, date: v.date, note: v.note })),
+        hidden: Array.from(hidden),
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "遛娃记录.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("import-records").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.hidden)) {
+            for (const id of data.hidden) await setHidden(id, true);
+          }
+          if (Array.isArray(data.visited)) {
+            for (const v of data.visited) {
+              await addVisited(v.name, v.date, v.note);
+            }
+          }
+          alert("导入完成，已同步到云端。");
+          await refreshCloud();
+        } catch (err) {
+          alert("导入失败：文件格式不正确");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) refreshCloud();
+    });
+  }
+
   function render(data) {
+    rawData = data;
     document.getElementById("week-label").textContent =
       `${data.week_label} · ${data.home}出发 · 每周三更新`;
     document.getElementById("trip-note").textContent = data.trip_note || "";
@@ -130,19 +541,143 @@
       .join("");
     const generated = (data.generated_at || "").replace("T", " ").slice(0, 16);
     document.getElementById("footer-meta").textContent =
-      `本周推荐生成于 ${generated}，地点库覆盖上水径 60 分钟车程内。`;
+      `本周推荐生成于 ${generated}，数据来源：${dataSource}。地点库覆盖上水径 60 分钟车程内。`;
+    document.getElementById("hidden-count").textContent = String(hidden.size);
     inspirationHtml(data);
+    renderVisitedList();
+    renderHiddenList();
   }
 
-  fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" })
-    .then((response) => {
-      if (!response.ok) throw new Error("数据文件读取失败");
-      return response.json();
-    })
-    .then(render)
-    .catch((error) => {
+  async function fetchJson(url) {
+    const sep = url.includes("?") ? "&" : "?";
+    const response = await fetch(url + sep + "t=" + Date.now(), {
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    return response.json();
+  }
+
+  async function loadPlaces() {
+    try {
+      const data = await fetchJson(PLACES_URL);
+      const map = new Map();
+      for (const place of data.places || []) {
+        map.set(place.id, place);
+        map.set(place.name, place);
+      }
+      placesById = map;
+    } catch (e) {
+      placesById = new Map();
+    }
+  }
+
+  function isRainyWeather(weather) {
+    if (!weather) return false;
+    const desc = String(weather.desc || "");
+    return (
+      Number(weather.rain_prob || 0) >= 60 ||
+      (/雨/.test(desc) && Number(weather.rain_prob || 0) >= 40) ||
+      [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(
+        Number(weather.code)
+      )
+    );
+  }
+
+  function categoryWeight(item) {
+    return item.category === "室内" ? 0 : 1;
+  }
+
+  function enrichData(data) {
+    const rainyDays = new Set(
+      (data.days || [])
+        .filter((day) => isRainyWeather(day.weather))
+        .map((day) => day.weekday)
+    );
+
+    for (const day of data.days || []) {
+      let recs = (day.recommendations || []).map((item) => {
+        const out = Object.assign({}, item);
+        const place = placesById.get(out.id) || placesById.get(out.name);
+        if (place) {
+          if (!out.parking && place.parking) out.parking = place.parking;
+          if (out.visited_before == null && place.visited != null) {
+            out.visited_before = place.visited;
+          }
+          for (const key of [
+            "area",
+            "category",
+            "drive_range",
+            "tags",
+            "why",
+            "cost",
+            "nav_query",
+            "xhs_link",
+          ]) {
+            if (out[key] == null && place[key] != null) out[key] = place[key];
+          }
+        }
+        if (out.drive_range == null && out.drive_min != null) {
+          out.drive_range = `${out.drive_min}分钟`;
+        }
+        return out;
+      });
+
+      const rainy = rainyDays.has(day.weekday) || isRainyWeather(day.weather);
+      recs.sort((a, b) => {
+        if (rainy) {
+          const byCategory = categoryWeight(a) - categoryWeight(b);
+          if (byCategory) return byCategory;
+        }
+        return Number(Boolean(a.visited_before)) - Number(Boolean(b.visited_before));
+      });
+      recs.forEach((item, index) => {
+        item.rank = index + 1;
+      });
+      day.recommendations = recs;
+    }
+    return data;
+  }
+
+  async function fetchData() {
+    await loadPlaces();
+    try {
+      const data = await fetchJson(GITHUB_DATA_URL);
+      if (!data.days || !data.days.length) throw new Error("数据格式不正确");
+      dataSource = "GitHub 公开数据";
+      return enrichData(data);
+    } catch (error) {
+      const data = await fetchJson(DATA_URL);
+      dataSource = "本地兜底数据";
+      return enrichData(data);
+    }
+  }
+
+  async function init() {
+    bindEvents();
+    try {
+      initCloud();
+      setStatus("云端连接中…", false);
+      await refreshCloud();
+    } catch (e) {
+      setStatus("云端组件未加载，暂用本机记录", true);
+    }
+    try {
+      const data = await fetchData();
+      render(data);
+    } catch (error) {
       document.getElementById("days").innerHTML =
         '<div class="error">推荐数据暂时加载失败，请稍后刷新页面重试。</div>';
-      console.error(error);
-    });
+    }
+    setInterval(refreshCloud, 15000);
+    setInterval(async () => {
+      try {
+        const data = await fetchData();
+        if (!rawData || data.generated_at !== rawData.generated_at) render(data);
+      } catch (error) {
+        // 保留当前页面数据，等下次刷新再试。
+      }
+    }, 10 * 60 * 1000);
+  }
+
+  init();
 })();

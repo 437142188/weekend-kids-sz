@@ -4,7 +4,7 @@
     "lat": 22.62256,
     "lon": 114.10024
   },
-  "note": "单程车程为人工校核的预估区间，周末拥堵时请预留余量。所有地点均在上水径 60 分钟车程内。",
+  "note": "单程车程为人工校核的预估区间，周末拥堵时请预留余量。visited=true 表示攻略中记录已去过，生成推荐时会降权。parking 为自驾停车建议。",
   "places": [
     {
       "id": "luxinyuan",
@@ -13,15 +13,21 @@
       "category": "户外",
       "drive_min": 5,
       "drive_range": "5-10分钟",
-      "tags": ["免费", "沙池", "滑梯", "推车友好", "家门口"],
+      "tags": [
+        "免费",
+        "沙池",
+        "滑梯",
+        "推车友好",
+        "家门口"
+      ],
       "age_fit": 5,
       "why": "出门几分钟就到，沙池、滑梯、攀爬设施齐全，玩累了随时回家午睡，最适合半天短途放电。",
-      "best_time": "9:00-11:00",
       "cost": "免费",
-      "rainy_alternative": "布吉万象汇米兜欢乐王国",
       "nav_query": "鹿馨园 深圳 上水径",
       "xhs_query": "鹿馨园 上水径 遛娃",
-      "open_hours": "全天"
+      "open_hours": "全天",
+      "parking": "周边社区路侧停车位，周末较宽松",
+      "visited": false
     },
     {
       "id": "xiashuijing-park",
@@ -30,15 +36,20 @@
       "category": "户外",
       "drive_min": 8,
       "drive_range": "8-12分钟",
-      "tags": ["免费", "社区公园", "滑梯", "短途"],
+      "tags": [
+        "免费",
+        "社区公园",
+        "滑梯",
+        "短途"
+      ],
       "age_fit": 4,
       "why": "离家的社区公园，设施小巧安全，适合三岁孩子跑跑跳跳，行程弹性最大。",
-      "best_time": "9:00-11:00",
       "cost": "免费",
-      "rainy_alternative": "坂田万科广场",
       "nav_query": "下水径公园",
       "xhs_query": "下水径公园 遛娃",
-      "open_hours": "全天"
+      "open_hours": "全天",
+      "parking": "吉华路沿线停车位或社区停车场",
+      "visited": false
     },
     {
       "id": "songshi-park",
@@ -47,15 +58,19 @@
       "category": "户外",
       "drive_min": 8,
       "drive_range": "8-12分钟",
-      "tags": ["免费", "上水径地铁站旁", "儿童设施"],
+      "tags": [
+        "免费",
+        "上水径地铁站旁",
+        "儿童设施"
+      ],
       "age_fit": 3,
       "why": "上水径地铁站 E 口旁，地方不大但干净方便，顺路就能玩，适合不想开远车的时候。",
-      "best_time": "9:00-10:30",
       "cost": "免费",
-      "rainy_alternative": "布吉万象汇",
       "nav_query": "松石路社区公园",
       "xhs_query": "松石路社区公园 遛娃",
-      "open_hours": "全天"
+      "open_hours": "全天",
+      "parking": "上水径地铁站周边停车位",
+      "visited": false
     },
     {
       "id": "bantian-vanke",
@@ -64,15 +79,21 @@
       "category": "室内外结合",
       "drive_min": 8,
       "drive_range": "8-15分钟",
-      "tags": ["自然博物园", "儿童游乐", "商场", "雨天友好", "餐饮方便"],
+      "tags": [
+        "自然博物园",
+        "儿童游乐",
+        "商场",
+        "雨天友好",
+        "餐饮方便"
+      ],
       "age_fit": 5,
       "why": "商场里有 2.7 万㎡ 自然博物园和近 1200㎡ 儿童游乐空间，室内外都能玩，吃饭换尿布都方便，下雨天也不怕。",
-      "best_time": "9:30-12:00",
       "cost": "免费逛，游乐项目另收费",
-      "rainy_alternative": "本身就是雨天备选",
       "nav_query": "坂田万科广场",
       "xhs_query": "坂田万科广场 遛娃 自然博物园",
-      "open_hours": "10:00-22:00"
+      "open_hours": "10:00-22:00",
+      "parking": "商场地下停车场，车位充足",
+      "visited": true
     },
     {
       "id": "buji-park",
@@ -81,15 +102,20 @@
       "category": "户外",
       "drive_min": 12,
       "drive_range": "10-15分钟",
-      "tags": ["免费", "园林", "推车友好", "树荫多"],
+      "tags": [
+        "免费",
+        "园林",
+        "推车友好",
+        "树荫多"
+      ],
       "age_fit": 4,
       "why": "有“小苏州园林”之称，亭台水榭、树荫多，推着推车散步很舒服，适合慢慢逛。",
-      "best_time": "9:00-11:30",
       "cost": "免费",
-      "rainy_alternative": "布吉万象汇",
       "nav_query": "布吉公园 深圳",
       "xhs_query": "布吉公园 遛娃 园林",
-      "open_hours": "全天"
+      "open_hours": "全天",
+      "parking": "金鹏路沿线停车位或周边商业停车场",
+      "visited": false
     },
     {
       "id": "shiyaling",
@@ -98,15 +124,20 @@
       "category": "户外",
       "drive_min": 12,
       "drive_range": "10-15分钟",
-      "tags": ["免费", "玩沙", "放风筝", "山顶视野"],
+      "tags": [
+        "免费",
+        "玩沙",
+        "放风筝",
+        "山顶视野"
+      ],
       "age_fit": 4,
       "why": "有大片草地可以玩沙放风筝，山顶能俯瞰布吉，坡度平缓，三岁孩子也能走一段。",
-      "best_time": "9:00-11:30",
       "cost": "免费",
-      "rainy_alternative": "布吉万象汇米兜欢乐王国",
       "nav_query": "石芽岭公园",
       "xhs_query": "石芽岭公园 遛娃 玩沙",
-      "open_hours": "8:00-17:00"
+      "open_hours": "8:00-17:00",
+      "parking": "停车较难，建议停石芽岭信义体育公园停车场",
+      "visited": true
     },
     {
       "id": "sanlian",
@@ -115,15 +146,22 @@
       "category": "户外",
       "drive_min": 12,
       "drive_range": "10-15分钟",
-      "tags": ["免费", "大草坪", "可野餐", "追高铁", "轻徒步", "推车友好"],
+      "tags": [
+        "免费",
+        "大草坪",
+        "可野餐",
+        "追高铁",
+        "轻徒步",
+        "推车友好"
+      ],
       "age_fit": 5,
       "why": "7000㎡ 阳光草坪可以搭帐篷野餐，树荫多不晒，还有空中栈道看高铁，两岁孩子也能走完轻徒步路线。",
-      "best_time": "9:00-11:30",
       "cost": "免费，停车免费",
-      "rainy_alternative": "布吉万象汇",
       "nav_query": "三联郊野公园护林站",
       "xhs_query": "三联郊野公园 遛娃 草坪 高铁",
-      "open_hours": "6:00-23:00"
+      "open_hours": "6:00-23:00",
+      "parking": "导航「三联郊野公园护林站」，园内免费停车，周末需早到",
+      "visited": true
     },
     {
       "id": "buji-mixc",
@@ -132,15 +170,21 @@
       "category": "室内",
       "drive_min": 12,
       "drive_range": "10-15分钟",
-      "tags": ["儿童乐园", "雨天首选", "商场", "餐饮方便", "换尿布方便"],
+      "tags": [
+        "儿童乐园",
+        "雨天首选",
+        "商场",
+        "餐饮方便",
+        "换尿布方便"
+      ],
       "age_fit": 5,
       "why": "四楼室内乐园有圆球缆车、悬浮床、积木区和挤奶牛设施，设备软包安全，下雨或太热时最省心。",
-      "best_time": "10:00-12:00",
       "cost": "乐园按次收费，约 50-100 元",
-      "rainy_alternative": "本身就是雨天备选",
       "nav_query": "布吉万象汇",
       "xhs_query": "布吉万象汇 米兜欢乐王国 遛娃",
-      "open_hours": "10:00-21:30"
+      "open_hours": "10:00-21:30",
+      "parking": "布吉万象汇地下停车场",
+      "visited": false
     },
     {
       "id": "siqing-park",
@@ -149,15 +193,19 @@
       "category": "户外",
       "drive_min": 15,
       "drive_range": "12-18分钟",
-      "tags": ["免费", "儿童游乐区", "人少"],
+      "tags": [
+        "免费",
+        "儿童游乐区",
+        "人少"
+      ],
       "age_fit": 4,
       "why": "设有专门的儿童游乐区，人相对少，适合想避开周末大客流的时候。",
-      "best_time": "9:00-11:00",
       "cost": "免费",
-      "rainy_alternative": "布吉万象汇",
       "nav_query": "布吉思清公园",
       "xhs_query": "布吉思清公园 儿童游乐",
-      "open_hours": "全天"
+      "open_hours": "全天",
+      "parking": "周边路侧停车位",
+      "visited": false
     },
     {
       "id": "xuezhujing",
@@ -166,15 +214,20 @@
       "category": "户外",
       "drive_min": 18,
       "drive_range": "15-20分钟",
-      "tags": ["免费", "半山半湖", "绿道", "推车友好"],
+      "tags": [
+        "免费",
+        "半山半湖",
+        "绿道",
+        "推车友好"
+      ],
       "age_fit": 4,
       "why": "依托水库的半山半湖景观，绿道平缓，湖边散步看风景，节奏轻松。",
-      "best_time": "9:00-11:30",
       "cost": "免费",
-      "rainy_alternative": "坂田万科广场",
       "nav_query": "雪竹径公园",
       "xhs_query": "雪竹径公园 遛娃",
-      "open_hours": "6:00-23:00"
+      "open_hours": "6:00-23:00",
+      "parking": "停下雪村停车场，车位紧张需早到",
+      "visited": true
     },
     {
       "id": "cocopark-bantian",
@@ -183,15 +236,21 @@
       "category": "室内",
       "drive_min": 18,
       "drive_range": "15-22分钟",
-      "tags": ["儿童乐园", "雨天首选", "商场", "空调足", "餐饮方便"],
+      "tags": [
+        "儿童乐园",
+        "雨天首选",
+        "商场",
+        "空调足",
+        "餐饮方便"
+      ],
       "age_fit": 4,
       "why": "宝贝王等儿童乐园设备边角软包，安全防护到位；商场空调足，是炎热或下雨天的稳妥选择。",
-      "best_time": "10:00-12:00",
       "cost": "乐园按项目收费",
-      "rainy_alternative": "本身就是雨天备选",
       "nav_query": "星河WORLD COCO Park 坂田",
       "xhs_query": "坂田 COCO Park 遛娃 儿童乐园",
-      "open_hours": "10:00-22:00"
+      "open_hours": "10:00-22:00",
+      "parking": "星河WORLD地下停车场",
+      "visited": false
     },
     {
       "id": "qiushuishan",
@@ -200,15 +259,20 @@
       "category": "户外",
       "drive_min": 20,
       "drive_range": "18-25分钟",
-      "tags": ["游乐设施", "缆车", "亲子", "半日刚好"],
+      "tags": [
+        "游乐设施",
+        "缆车",
+        "亲子",
+        "半日刚好"
+      ],
       "age_fit": 4,
       "why": "“五脏俱全的游乐天地”，有缆车和多种游乐设施，半日行程刚好不会太累。",
-      "best_time": "9:00-12:00",
       "cost": "入园低价，项目另收费",
-      "rainy_alternative": "布吉万象汇",
       "nav_query": "求水山公园",
       "xhs_query": "求水山公园 遛娃 缆车",
-      "open_hours": "9:00-20:30"
+      "open_hours": "9:00-20:30",
+      "parking": "公园门口停车场",
+      "visited": false
     },
     {
       "id": "gankeng",
@@ -217,15 +281,21 @@
       "category": "户外",
       "drive_min": 22,
       "drive_range": "17-26分钟",
-      "tags": ["客家古村", "喂小动物", "农场", "推车友好", "拍照"],
+      "tags": [
+        "客家古村",
+        "喂小动物",
+        "农场",
+        "推车友好",
+        "拍照"
+      ],
       "age_fit": 4,
       "why": "350 年客家古村，主街平缓推车好走；小凉帽农场能喂小羊兔子、玩滑梯，三岁孩子很买账。",
-      "best_time": "9:00-12:00",
       "cost": "古镇免费，农场约 50 元/成人、儿童半价",
-      "rainy_alternative": "坂田万科广场",
       "nav_query": "甘坑古镇 停车场",
       "xhs_query": "甘坑古镇 小凉帽农场 遛娃",
-      "open_hours": "全天（农场约 9:00-18:00）"
+      "open_hours": "全天（农场约 9:00-18:00）",
+      "parking": "导航「甘坑古镇停车场」",
+      "visited": true
     },
     {
       "id": "unihome",
@@ -234,15 +304,20 @@
       "category": "室内",
       "drive_min": 22,
       "drive_range": "18-28分钟",
-      "tags": ["超大商场", "儿童设施", "雨天首选", "餐饮丰富"],
+      "tags": [
+        "超大商场",
+        "儿童设施",
+        "雨天首选",
+        "餐饮丰富"
+      ],
       "age_fit": 4,
       "why": "商场很大，儿童游乐和手工店多，逛吃一体，热天雨天都能稳稳待半天。",
-      "best_time": "10:00-12:00",
       "cost": "免费逛，游乐另收费",
-      "rainy_alternative": "本身就是雨天备选",
       "nav_query": "壹方天地 深圳 龙华",
       "xhs_query": "壹方天地 遛娃 儿童乐园",
-      "open_hours": "10:00-22:00"
+      "open_hours": "10:00-22:00",
+      "parking": "壹方天地地下停车场",
+      "visited": false
     },
     {
       "id": "shenzhen-art-museum",
@@ -251,15 +326,20 @@
       "category": "室内",
       "drive_min": 25,
       "drive_range": "20-30分钟",
-      "tags": ["免费", "室内", "安静", "推车友好"],
+      "tags": [
+        "免费",
+        "室内",
+        "安静",
+        "推车友好"
+      ],
       "age_fit": 3,
       "why": "免费室内美术馆，空间开阔安静，适合天气不好时带娃慢慢看色彩和形状，顺便在红山周边吃饭。",
-      "best_time": "10:00-11:30",
       "cost": "免费",
-      "rainy_alternative": "本身就是雨天备选",
       "nav_query": "深圳美术馆 红山",
       "xhs_query": "深圳美术馆 红山 遛娃",
-      "open_hours": "周二至周日 10:00-18:00，周一闭馆"
+      "open_hours": "周二至周日 10:00-18:00，周一闭馆",
+      "parking": "深圳美术馆地下停车场",
+      "visited": true
     },
     {
       "id": "shenzhen-museum",
@@ -268,15 +348,20 @@
       "category": "室内",
       "drive_min": 30,
       "drive_range": "26-32分钟",
-      "tags": ["免费", "室内", "历史民俗", "雨天首选"],
+      "tags": [
+        "免费",
+        "室内",
+        "历史民俗",
+        "雨天首选"
+      ],
       "age_fit": 3,
       "why": "历史民俗馆有动物模型和蜡像，三岁孩子也能看个热闹；免费免预约，冷气足，雨天很合适。",
-      "best_time": "10:00-12:00",
       "cost": "免费",
-      "rainy_alternative": "本身就是雨天备选",
       "nav_query": "深圳博物馆 金田路馆 市民中心",
       "xhs_query": "深圳博物馆 遛娃 亲子",
-      "open_hours": "10:00-18:00，周一闭馆"
+      "open_hours": "10:00-18:00，周一闭馆",
+      "parking": "市民广场停车场",
+      "visited": false
     },
     {
       "id": "lg-children-park",
@@ -285,15 +370,21 @@
       "category": "户外",
       "drive_min": 30,
       "drive_range": "27-34分钟",
-      "tags": ["免费入园", "超大儿童公园", "沙池", "无动力设施", "推车友好"],
+      "tags": [
+        "免费入园",
+        "超大儿童公园",
+        "沙池",
+        "无动力设施",
+        "推车友好"
+      ],
       "age_fit": 5,
       "why": "深圳最大的儿童主题公园，十大免费无动力游玩区、沙池和浅水戏水区（夏季开放），三岁能玩的项目很多。停车建议提前预约。",
-      "best_time": "9:00-12:00",
       "cost": "入园免费，部分机动项目另收费",
-      "rainy_alternative": "大运天地商场",
       "nav_query": "龙岗儿童公园停车场",
       "xhs_query": "龙岗儿童公园 3岁 遛娃 免费",
-      "open_hours": "园区 6:00-22:00，无动力设施 6:00-18:00"
+      "open_hours": "园区 6:00-22:00，无动力设施 6:00-18:00",
+      "parking": "公园停车场需预约，对面小区停车便宜",
+      "visited": true
     },
     {
       "id": "moat-city",
@@ -302,15 +393,20 @@
       "category": "室内",
       "drive_min": 32,
       "drive_range": "28-35分钟",
-      "tags": ["免费", "室内", "互动展览", "雨天首选"],
+      "tags": [
+        "免费",
+        "室内",
+        "互动展览",
+        "雨天首选"
+      ],
       "age_fit": 3,
       "why": "免费室内展馆，空间大、冷气足，有不少视觉冲击力强的展示，适合雨天或暴晒天短逛。",
-      "best_time": "10:00-11:30",
       "cost": "免费",
-      "rainy_alternative": "本身就是雨天备选",
       "nav_query": "深圳市当代艺术与城市规划馆",
       "xhs_query": "当代艺术与城市规划馆 遛娃",
-      "open_hours": "10:00-18:00，周一闭馆"
+      "open_hours": "10:00-18:00，周一闭馆",
+      "parking": "中心书城地下停车场",
+      "visited": true
     },
     {
       "id": "dayun-tiandi",
@@ -319,15 +415,21 @@
       "category": "室内外结合",
       "drive_min": 32,
       "drive_range": "28-36分钟",
-      "tags": ["湖景", "大草地", "天鹅", "商场餐饮", "推车友好"],
+      "tags": [
+        "湖景",
+        "大草地",
+        "天鹅",
+        "商场餐饮",
+        "推车友好"
+      ],
       "age_fit": 4,
       "why": "商场紧邻大运公园，有人工湖和草地，能看天鹅和鱼，累了就进商场吃饭换尿布，节奏很松弛。",
-      "best_time": "9:30-12:00",
       "cost": "免费逛，餐饮自理",
-      "rainy_alternative": "商场部分本身可避雨",
       "nav_query": "大运天地 龙岗",
       "xhs_query": "大运天地 遛娃 湖 草地",
-      "open_hours": "10:00-22:00"
+      "open_hours": "10:00-22:00",
+      "parking": "优先停大运天地 P3 停车场",
+      "visited": true
     },
     {
       "id": "picture-book-museum",
@@ -336,15 +438,21 @@
       "category": "室内",
       "drive_min": 35,
       "drive_range": "30-40分钟",
-      "tags": ["免费", "绘本", "安静", "低龄友好", "雨天首选"],
+      "tags": [
+        "免费",
+        "绘本",
+        "安静",
+        "低龄友好",
+        "雨天首选"
+      ],
       "age_fit": 5,
       "why": "专为低龄孩子准备的图画书博物馆，安静阴凉，三岁孩子可以自己翻书，非常适合雨天半日。",
-      "best_time": "10:00-11:30",
       "cost": "免费",
-      "rainy_alternative": "本身就是雨天备选",
       "nav_query": "深圳图画书博物馆 妇儿大厦",
       "xhs_query": "深圳图画书博物馆 遛娃 绘本",
-      "open_hours": "周二至周日 10:00-18:00"
+      "open_hours": "周二至周日 10:00-18:00",
+      "parking": "妇儿大厦停车场",
+      "visited": false
     }
   ]
 }

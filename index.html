@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="深圳龙岗上水径出发，每周三更新的周末遛娃推荐。考虑天气、车程与3岁小朋友的节奏，每天多个备选。" />
+  <meta name="description" content="深圳龙岗上水径出发，每周三更新的周末遛娃推荐。考虑天气、车程与3岁小朋友的节奏，优先推荐没去过的地方。" />
   <title>周末遛娃指南 · 上水径出发</title>
   <link rel="stylesheet" href="assets/style.css" />
 </head>
@@ -19,6 +19,13 @@
     <main>
       <section class="notice" id="trip-note"></section>
 
+      <div class="toolbar">
+        <button type="button" class="tool-btn" id="open-visited">记录去过的地方</button>
+        <button type="button" class="tool-btn ghost" id="manage-hidden">不再推荐清单 <span id="hidden-count">0</span></button>
+        <a class="tool-btn ghost" href="guide.html">遛娃攻略</a>
+        <span class="sync-status" id="sync-status">云端连接中…</span>
+      </div>
+
       <section class="days" id="days" aria-live="polite"></section>
 
       <section class="inspiration" id="inspiration" hidden>
@@ -31,9 +38,52 @@
     <footer class="footer">
       <p id="footer-meta"></p>
       <p>推荐由每周三自动更新的脚本生成，天气为当时的预报，出发前请再看一眼实时天气。</p>
+      <p>勾选与去过记录保存在云端，家人之间实时共享，换设备也能看到；仍可导出 JSON 备份。</p>
     </footer>
   </div>
 
+  <!-- 去过记录面板 -->
+  <div class="modal" id="visited-modal" hidden>
+    <div class="modal-backdrop" data-close="visited"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2>去过的地方</h2>
+        <button type="button" class="icon-btn" data-close="visited" aria-label="关闭">×</button>
+      </div>
+      <p class="section-note">记录玩过的地方，之后生成推荐时会优先推荐没去过的。记录保存在云端，家人共享；每天玩回来记一笔即可。</p>
+      <form id="visited-form" class="record-form">
+        <input type="text" id="visited-name" placeholder="地点名称，如：观澜古墟" required />
+        <input type="date" id="visited-date" />
+        <input type="text" id="visited-note" placeholder="简单备注（可选）" />
+        <button type="submit" class="tool-btn">添加记录</button>
+      </form>
+      <div id="visited-list" class="record-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="tool-btn ghost" id="export-records">导出记录 JSON</button>
+        <label class="tool-btn ghost file-label">导入记录 JSON<input type="file" id="import-records" accept="application/json" hidden /></label>
+      </div>
+      <p class="section-note" id="export-hint">导出的 JSON 发给助手即可整合进攻略，下次生成时生效。</p>
+    </div>
+  </div>
+
+  <!-- 不再推荐清单面板 -->
+  <div class="modal" id="hidden-modal" hidden>
+    <div class="modal-backdrop" data-close="hidden"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2>不再推荐清单</h2>
+        <button type="button" class="icon-btn" data-close="hidden" aria-label="关闭">×</button>
+      </div>
+      <p class="section-note">这些地点不会再出现在推荐里。可以恢复。</p>
+      <div id="hidden-list" class="record-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="tool-btn ghost" id="clear-hidden">全部恢复</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+  <script src="assets/cloud-config.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>

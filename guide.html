@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="温馨小家遛娃攻略：历史攻略与之后新增的攻略，全部集中在这里。" />
+  <title>温馨小家遛娃攻略</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="eyebrow">深圳龙岗 · 上水径出发</div>
+      <h1>温馨小家遛娃攻略</h1>
+      <p class="subtitle" id="guide-intro">历史攻略 + 之后新增的攻略，都在这里。</p>
+    </header>
+
+    <main>
+      <div class="toolbar">
+        <button type="button" class="tool-btn" id="open-guide-form">写一篇新攻略</button>
+        <a class="tool-btn ghost" href="index.html">← 回到本周推荐</a>
+        <span class="sync-status" id="sync-status">云端连接中…</span>
+      </div>
+
+      <section class="notice">
+        下面的「历史攻略」来自《温馨小家遛娃攻略.pdf》；「新增攻略」保存在云端，家人打开这个链接都能看到并继续添加。
+      </section>
+
+      <section class="guide-section">
+        <h2 class="guide-section-title">历史攻略 <span class="count-pill" id="history-count">0</span></h2>
+        <div class="guide-filter">
+          <input type="search" id="guide-search" placeholder="搜索地点、停车、备注…" />
+        </div>
+        <div id="history-sections" class="history-sections" aria-live="polite"></div>
+      </section>
+
+      <section class="guide-section">
+        <h2 class="guide-section-title">新增攻略 <span class="count-pill" id="new-count">0</span></h2>
+        <p class="section-note">玩回来后写一篇，会自动存到云端，并出现在这里。</p>
+        <div id="new-guides" class="new-guides" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p id="footer-meta"></p>
+      <p>历史攻略由原始 PDF 整理；新增攻略实时保存在云端，换设备也能看到。</p>
+    </footer>
+  </div>
+
+  <!-- 新增攻略弹窗 -->
+  <div class="modal" id="guide-modal" hidden>
+    <div class="modal-backdrop" data-close="guide"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2>写一篇新攻略</h2>
+        <button type="button" class="icon-btn" data-close="guide" aria-label="关闭">×</button>
+      </div>
+      <p class="section-note">记录当天去的地方、停车、耗时和娃的体验，之后它就会出现在这个页面里。</p>
+      <form id="guide-form" class="guide-form">
+        <input type="text" id="guide-title" placeholder="标题，如：甘坑古镇半日游" required />
+        <input type="date" id="guide-date" />
+        <input type="text" id="guide-place" placeholder="地点名称（可选）" />
+        <textarea id="guide-content" rows="6" placeholder="停车、路线、花费、娃喜欢什么、注意事项…"></textarea>
+        <button type="submit" class="tool-btn">保存到云端</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+  <script src="assets/cloud-config.js"></script>
+  <script src="assets/guide.js"></script>
+</body>
+</html>
