@@ -2,9 +2,17 @@
   "use strict";
 
   const GUIDE_URL = "data/guide.json";
+  const HISTORY_EDITS_TABLE = "kidguide_history_edits";
+  const STAR_PATH =
+    "M12 2.3l2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.42l-5.9 3.05 1.13-6.57-4.78-4.66 6.6-.96z";
+
   let guideData = null;
   let cloud = null;
   let cloudReady = false;
+  let historyEdits = new Map();
+  let historyEntryMap = new Map();
+  let activeEditKey = null;
+  let activeEditRating = 0;
 
   function escapeHtml(value) {
     return String(value == null ? "" : value)
@@ -33,6 +41,45 @@
     return match ? Number(match[1]) : 0;
   }
 
+  function makeGuideKey(sectionTitle, entryName) {
+    const text = `${sectionTitle}||${entryName}`;
+    let hash = 2166136261;
+    for (let i = 0; i < text.length; i += 1) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return "h" + (hash >>> 0).toString(36);
+  }
+
+  function starIcon(filled) {
+    const cls = filled ? "star-icon is-filled" : "star-icon is-empty";
+    return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_PATH}"></path></svg>`;
+  }
+
+  function starsHtml(rating) {
+    const value = Math.max(0, Math.min(5, Number(rating) || 0));
+    const icons = Array.from({ length: 5 }, (_, i) => starIcon(i < value)).join("");
+    return `<span class="star-icons" aria-label="${value ? value + "星" : "暂未评分"}">${icons}</span>`;
+  }
+
+  function effectiveRating(section, entry) {
+    const key = makeGuideKey(section.title, entry.name);
+    const override = historyEdits.get(key);
+    if (override && Object.prototype.hasOwnProperty.call(override, "rating")) {
+      return Math.max(0, Math.min(5, Number(override.rating) || 0));
+    }
+    return ratingScore(entry.rating_text);
+  }
+
+  function effectiveContent(section, entry) {
+    const key = makeGuideKey(section.title, entry.name);
+    const override = historyEdits.get(key);
+    if (override && Object.prototype.hasOwnProperty.call(override, "content")) {
+      return override.content || "（原文暂无详细记录）";
+    }
+    return entry.content || "（原文暂无详细记录）";
+  }
+
   function setStatus(text, isError) {
     const el = document.getElementById("sync-status");
     if (!el) return;
@@ -54,6 +101,15 @@
   function renderHistory(keyword) {
     if (!guideData) return;
     const q = String(keyword || "").trim().toLowerCase();
+
+    historyEntryMap = new Map();
+    (guideData.sections || []).forEach((section) => {
+      (section.entries || []).forEach((entry) => {
+        const key = makeGuideKey(section.title, entry.name);
+        historyEntryMap.set(key, { section: section, entry: entry });
+      });
+    });
+
     let total = 0;
     const html = (guideData.sections || [])
       .map((section) => {
@@ -62,28 +118,37 @@
             if (!q) return true;
             return (
               entry.name.toLowerCase().includes(q) ||
-              (entry.content || "").toLowerCase().includes(q)
+              effectiveContent(section, entry).toLowerCase().includes(q)
             );
           })
           .slice()
-          .sort((a, b) => ratingScore(b.rating_text) - ratingScore(a.rating_text));
+          .sort((a, b) => effectiveRating(section, b) - effectiveRating(section, a));
         if (!entries.length) return "";
         total += entries.length;
+
         const items = entries
           .map((entry) => {
-            const rating = String(entry.rating_text || "").replace(/^[，,、:：\s]+/, "");
+            const key = makeGuideKey(section.title, entry.name);
+            const rating = effectiveRating(section, entry);
+            const content = effectiveContent(section, entry);
+            const edited = historyEdits.has(key)
+              ? '<span class="entry-cat">已编辑</span>'
+              : "";
             return (
               '<details class="guide-entry">' +
               "<summary>" +
               `<strong>${escapeHtml(entry.name)}</strong>` +
-              (rating ? `<span class="rating">${escapeHtml(rating)}</span>` : "") +
+              starsHtml(rating) +
               `<span class="entry-cat">${escapeHtml(entry.category || "")}</span>` +
+              edited +
+              `<button type="button" class="mini-btn edit-guide-btn" data-edit-guide="${key}">编辑</button>` +
               "</summary>" +
-              `<div class="guide-content">${escapeHtml(entry.content || "（原文暂无详细记录）")}</div>` +
+              `<div class="guide-content">${escapeHtml(content)}</div>` +
               "</details>"
             );
           })
           .join("");
+
         return (
           '<div class="guide-block">' +
           `<h3>${escapeHtml(section.title)} <span class="count-pill">${entries.length}</span></h3>` +
@@ -92,6 +157,7 @@
         );
       })
       .join("");
+
     document.getElementById("history-sections").innerHTML =
       html || '<p class="section-note">没有找到匹配的攻略。</p>';
     document.getElementById("history-count").textContent = String(total);
@@ -124,6 +190,45 @@
       .join("");
   }
 
+  function renderStarPicker(rating) {
+    const picker = document.getElementById("edit-star-picker");
+    if (!picker) return;
+    const value = Math.max(0, Math.min(5, Number(rating) || 0));
+    picker.innerHTML = Array.from({ length: 5 }, (_, i) => {
+      const star = i + 1;
+      const active = i < value;
+      return (
+        `<button type="button" class="star-choice" data-star="${star}" aria-label="${star}星" aria-pressed="${active}">` +
+        starIcon(active) +
+        "</button>"
+      );
+    }).join("");
+  }
+
+  function openEditModal(key) {
+    if (!cloudReady) {
+      alert("云端还没连接好，暂时不能保存修改。请稍后刷新页面重试。");
+      return;
+    }
+    const item = historyEntryMap.get(key);
+    if (!item) return;
+
+    activeEditKey = key;
+    const override = historyEdits.get(key);
+    const content = override && Object.prototype.hasOwnProperty.call(override, "content")
+      ? override.content
+      : item.entry.content || "";
+    activeEditRating = override && Object.prototype.hasOwnProperty.call(override, "rating")
+      ? Math.max(0, Math.min(5, Number(override.rating) || 0))
+      : ratingScore(item.entry.rating_text);
+
+    document.getElementById("edit-guide-name").textContent =
+      `${item.section.title} · ${item.entry.name}`;
+    document.getElementById("edit-guide-content").value = content;
+    renderStarPicker(activeEditRating);
+    document.getElementById("edit-guide-modal").hidden = false;
+  }
+
   async function refreshCloud() {
     if (!cloudReady) return;
     try {
@@ -140,6 +245,24 @@
     }
   }
 
+  async function refreshHistoryEdits() {
+    if (!cloudReady) return;
+    try {
+      const { data, error } = await cloud.database
+        .from(HISTORY_EDITS_TABLE)
+        .select("guide_key, section_title, entry_name, content, rating, updated_by, updated_at");
+      if (error) throw error;
+      historyEdits = new Map((data || []).map((row) => [row.guide_key, row]));
+      renderHistory(document.getElementById("guide-search").value);
+    } catch (e) {
+      setStatus("历史攻略修改同步失败，稍后刷新重试", true);
+    }
+  }
+
+  async function refreshCloudData() {
+    await Promise.allSettled([refreshCloud(), refreshHistoryEdits()]);
+  }
+
   function bindEvents() {
     document.getElementById("guide-search").addEventListener("input", (e) => {
       renderHistory(e.target.value);
@@ -151,7 +274,10 @@
 
     document.querySelectorAll("[data-close]").forEach((el) => {
       el.addEventListener("click", () => {
-        document.getElementById("guide-modal").hidden = true;
+        const modalId = el.getAttribute("data-close") === "edit-guide"
+          ? "edit-guide-modal"
+          : "guide-modal";
+        document.getElementById(modalId).hidden = true;
       });
     });
 
@@ -201,19 +327,84 @@
       }
     });
 
+    document.getElementById("history-sections").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-edit-guide]");
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openEditModal(btn.getAttribute("data-edit-guide"));
+    });
+
+    document.getElementById("edit-star-picker").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-star]");
+      if (!btn) return;
+      const star = Number(btn.getAttribute("data-star"));
+      activeEditRating = activeEditRating === star ? 0 : star;
+      renderStarPicker(activeEditRating);
+    });
+
+    document.getElementById("clear-edit-rating").addEventListener("click", () => {
+      activeEditRating = 0;
+      renderStarPicker(0);
+    });
+
+    document.getElementById("edit-guide-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!cloudReady || !activeEditKey) return;
+      const item = historyEntryMap.get(activeEditKey);
+      if (!item) return;
+
+      const payload = {
+        guide_key: activeEditKey,
+        section_title: item.section.title,
+        entry_name: item.entry.name,
+        content: document.getElementById("edit-guide-content").value.trim(),
+        rating: activeEditRating,
+        updated_by: "家人",
+        updated_at: new Date().toISOString(),
+      };
+
+      setStatus("正在保存修改…", false);
+      try {
+        const { data: existing, error: selectError } = await cloud.database
+          .from(HISTORY_EDITS_TABLE)
+          .select("id")
+          .eq("guide_key", activeEditKey)
+          .maybeSingle();
+        if (selectError) throw selectError;
+
+        const query = existing
+          ? cloud.database.from(HISTORY_EDITS_TABLE).update(payload).eq("id", existing.id)
+          : cloud.database.from(HISTORY_EDITS_TABLE).insert(payload);
+        const { data, error } = await query.select();
+        if (error) throw error;
+        if (!Array.isArray(data) || !data.length) throw new Error("保存结果为空");
+
+        historyEdits.set(activeEditKey, data[0]);
+        document.getElementById("edit-guide-modal").hidden = true;
+        setStatus("历史攻略修改已保存", false);
+        renderHistory(document.getElementById("guide-search").value);
+      } catch (err) {
+        setStatus("修改保存失败，稍后重试", true);
+      }
+    });
+
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) refreshCloud();
+      if (!document.hidden) refreshCloudData();
     });
   }
 
   async function init() {
     bindEvents();
+    renderStarPicker(0);
+
     try {
       initCloud();
-      await refreshCloud();
     } catch (e) {
-      setStatus("云端组件未加载，新增攻略暂不可用", true);
+      setStatus("云端组件未加载，新增与编辑攻略暂不可用", true);
     }
+
+    await Promise.allSettled([refreshCloud(), refreshHistoryEdits()]);
 
     try {
       const response = await fetch(GUIDE_URL + "?t=" + Date.now(), { cache: "no-store" });
@@ -228,7 +419,7 @@
         '<div class="error">历史攻略加载失败，请稍后刷新页面重试。</div>';
     }
 
-    setInterval(refreshCloud, 15000);
+    setInterval(refreshCloudData, 15000);
   }
 
   init();

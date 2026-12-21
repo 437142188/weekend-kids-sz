@@ -23,7 +23,7 @@
       </div>
 
       <section class="notice">
-        下面的「历史攻略」来自《温馨小家遛娃攻略.pdf》；「新增攻略」保存在云端，家人打开这个链接都能看到并继续添加。
+        下面的「历史攻略」来自《温馨小家遛娃攻略.pdf》，每条都可以点「编辑」修改内容和星级；「新增攻略」保存在云端，家人打开这个链接都能看到并继续添加。
       </section>
 
       <section class="guide-section">
@@ -62,6 +62,31 @@
         <input type="text" id="guide-place" placeholder="地点名称（可选）" />
         <textarea id="guide-content" rows="6" placeholder="停车、路线、花费、娃喜欢什么、注意事项…"></textarea>
         <button type="submit" class="tool-btn">保存到云端</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 编辑历史攻略弹窗 -->
+  <div class="modal" id="edit-guide-modal" hidden>
+    <div class="modal-backdrop" data-close="edit-guide"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2>编辑历史攻略</h2>
+        <button type="button" class="icon-btn" data-close="edit-guide" aria-label="关闭">×</button>
+      </div>
+      <p class="section-note" id="edit-guide-name"></p>
+      <form id="edit-guide-form" class="guide-form">
+        <label class="form-label" for="edit-guide-content">攻略内容</label>
+        <textarea id="edit-guide-content" rows="8" required></textarea>
+        <div>
+          <div class="form-label">星级</div>
+          <div class="star-picker" id="edit-star-picker" role="radiogroup" aria-label="星级"></div>
+          <button type="button" class="mini-btn clear-rating-btn" id="clear-edit-rating">清除评分</button>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="tool-btn">保存到云端</button>
+          <button type="button" class="tool-btn ghost" data-close="edit-guide">取消</button>
+        </div>
       </form>
     </div>
   </div>

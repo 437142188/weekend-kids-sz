@@ -584,6 +584,58 @@ h1 {
   border-top: 1px dashed var(--line);
 }
 
+.form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.star-icons,
+.star-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.star-icon {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.star-icon.is-filled {
+  fill: #f2b84b;
+  stroke: #e2a23c;
+  stroke-width: 1px;
+}
+
+.star-icon.is-empty {
+  fill: #eee5da;
+  stroke: #d8c6b5;
+  stroke-width: 1px;
+}
+
+.star-picker { gap: 6px; }
+
+.star-choice {
+  border: 0;
+  background: none;
+  padding: 4px;
+  cursor: pointer;
+  line-height: 0;
+  border-radius: 8px;
+}
+
+.star-choice:hover { background: var(--accent-soft); }
+.star-choice .star-icon { width: 26px; height: 26px; }
+
+.clear-rating-btn { margin-top: 8px; }
+
+.edit-guide-btn {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
 .new-guides { display: grid; gap: 14px; }
 
 .new-guide-card {
@@ -651,6 +703,6 @@ h1 {
 
 @media print {
   body { background: #fff; }
-  .links, .card-actions, .toolbar, .modal { display: none; }
+  .links, .card-actions, .toolbar, .modal, .edit-guide-btn { display: none; }
   .card { break-inside: avoid; box-shadow: none; }
 }
