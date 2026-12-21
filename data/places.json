@@ -4,7 +4,7 @@
     "lat": 22.62256,
     "lon": 114.10024
   },
-  "note": "单程车程为人工校核的预估区间，周末拥堵时请预留余量。visited=true 表示攻略中记录已去过，生成推荐时会降权。parking 为自驾停车建议。",
+  "note": "单程车程为人工校核的预估区间，周末拥堵时请预留余量。visited=true 表示攻略中记录已去过，生成推荐时会降权。parking 为自驾停车建议；parking_level 为停车三级（easy 易停 / reserve 需预约 / tight 紧张）；intensity 为半日行程强度（轻松 / 适中）。",
   "places": [
     {
       "id": "luxinyuan",
@@ -27,7 +27,9 @@
       "xhs_query": "鹿馨园 上水径 遛娃",
       "open_hours": "全天",
       "parking": "周边社区路侧停车位，周末较宽松",
-      "visited": false
+      "visited": false,
+      "parking_level": "easy",
+      "intensity": "轻松"
     },
     {
       "id": "xiashuijing-park",
@@ -49,7 +51,9 @@
       "xhs_query": "下水径公园 遛娃",
       "open_hours": "全天",
       "parking": "吉华路沿线停车位或社区停车场",
-      "visited": false
+      "visited": false,
+      "parking_level": "easy",
+      "intensity": "轻松"
     },
     {
       "id": "songshi-park",
@@ -70,7 +74,9 @@
       "xhs_query": "松石路社区公园 遛娃",
       "open_hours": "全天",
       "parking": "上水径地铁站周边停车位",
-      "visited": false
+      "visited": false,
+      "parking_level": "tight",
+      "intensity": "轻松"
     },
     {
       "id": "bantian-vanke",
@@ -93,7 +99,9 @@
       "xhs_query": "坂田万科广场 遛娃 自然博物园",
       "open_hours": "10:00-22:00",
       "parking": "商场地下停车场，车位充足",
-      "visited": true
+      "visited": true,
+      "parking_level": "easy",
+      "intensity": "轻松"
     },
     {
       "id": "buji-park",
@@ -115,7 +123,9 @@
       "xhs_query": "布吉公园 遛娃 园林",
       "open_hours": "全天",
       "parking": "金鹏路沿线停车位或周边商业停车场",
-      "visited": false
+      "visited": false,
+      "parking_level": "easy",
+      "intensity": "轻松"
     },
     {
       "id": "shiyaling",
@@ -137,7 +147,9 @@
       "xhs_query": "石芽岭公园 遛娃 玩沙",
       "open_hours": "8:00-17:00",
       "parking": "停车较难，建议停石芽岭信义体育公园停车场",
-      "visited": true
+      "visited": true,
+      "parking_level": "tight",
+      "intensity": "适中"
     },
     {
       "id": "sanlian",
@@ -161,7 +173,9 @@
       "xhs_query": "三联郊野公园 遛娃 草坪 高铁",
       "open_hours": "6:00-23:00",
       "parking": "导航「三联郊野公园护林站」，园内免费停车，周末需早到",
-      "visited": true
+      "visited": true,
+      "parking_level": "tight",
+      "intensity": "适中"
     },
     {
       "id": "buji-mixc",
@@ -184,7 +198,9 @@
       "xhs_query": "布吉万象汇 米兜欢乐王国 遛娃",
       "open_hours": "10:00-21:30",
       "parking": "布吉万象汇地下停车场",
-      "visited": false
+      "visited": false,
+      "parking_level": "easy",
+      "intensity": "轻松"
     },
     {
       "id": "siqing-park",
@@ -205,7 +221,9 @@
       "xhs_query": "布吉思清公园 儿童游乐",
       "open_hours": "全天",
       "parking": "周边路侧停车位",
-      "visited": false
+      "visited": false,
+      "parking_level": "tight",
+      "intensity": "轻松"
     },
     {
       "id": "xuezhujing",
@@ -227,7 +245,9 @@
       "xhs_query": "雪竹径公园 遛娃",
       "open_hours": "6:00-23:00",
       "parking": "停下雪村停车场，车位紧张需早到",
-      "visited": true
+      "visited": true,
+      "parking_level": "tight",
+      "intensity": "轻松"
     },
     {
       "id": "cocopark-bantian",
@@ -250,7 +270,9 @@
       "xhs_query": "坂田 COCO Park 遛娃 儿童乐园",
       "open_hours": "10:00-22:00",
       "parking": "星河WORLD地下停车场",
-      "visited": false
+      "visited": false,
+      "parking_level": "easy",
+      "intensity": "轻松"
     },
     {
       "id": "qiushuishan",
@@ -272,7 +294,9 @@
       "xhs_query": "求水山公园 遛娃 缆车",
       "open_hours": "9:00-20:30",
       "parking": "公园门口停车场",
-      "visited": false
+      "visited": false,
+      "parking_level": "easy",
+      "intensity": "适中"
     },
     {
       "id": "gankeng",
@@ -295,7 +319,9 @@
       "xhs_query": "甘坑古镇 小凉帽农场 遛娃",
       "open_hours": "全天（农场约 9:00-18:00）",
       "parking": "导航「甘坑古镇停车场」",
-      "visited": true
+      "visited": true,
+      "parking_level": "easy",
+      "intensity": "适中"
     },
     {
       "id": "unihome",
@@ -317,7 +343,9 @@
       "xhs_query": "壹方天地 遛娃 儿童乐园",
       "open_hours": "10:00-22:00",
       "parking": "壹方天地地下停车场",
-      "visited": false
+      "visited": false,
+      "parking_level": "easy",
+      "intensity": "轻松"
     },
     {
       "id": "shenzhen-art-museum",
@@ -339,7 +367,9 @@
       "xhs_query": "深圳美术馆 红山 遛娃",
       "open_hours": "周二至周日 10:00-18:00，周一闭馆",
       "parking": "深圳美术馆地下停车场",
-      "visited": true
+      "visited": true,
+      "parking_level": "easy",
+      "intensity": "轻松"
     },
     {
       "id": "shenzhen-museum",
@@ -361,7 +391,9 @@
       "xhs_query": "深圳博物馆 遛娃 亲子",
       "open_hours": "10:00-18:00，周一闭馆",
       "parking": "市民广场停车场",
-      "visited": false
+      "visited": false,
+      "parking_level": "easy",
+      "intensity": "轻松"
     },
     {
       "id": "lg-children-park",
@@ -384,7 +416,9 @@
       "xhs_query": "龙岗儿童公园 3岁 遛娃 免费",
       "open_hours": "园区 6:00-22:00，无动力设施 6:00-18:00",
       "parking": "公园停车场需预约，对面小区停车便宜",
-      "visited": true
+      "visited": true,
+      "parking_level": "reserve",
+      "intensity": "适中"
     },
     {
       "id": "moat-city",
@@ -406,7 +440,9 @@
       "xhs_query": "当代艺术与城市规划馆 遛娃",
       "open_hours": "10:00-18:00，周一闭馆",
       "parking": "中心书城地下停车场",
-      "visited": true
+      "visited": true,
+      "parking_level": "easy",
+      "intensity": "轻松"
     },
     {
       "id": "dayun-tiandi",
@@ -429,7 +465,9 @@
       "xhs_query": "大运天地 遛娃 湖 草地",
       "open_hours": "10:00-22:00",
       "parking": "优先停大运天地 P3 停车场",
-      "visited": true
+      "visited": true,
+      "parking_level": "easy",
+      "intensity": "轻松"
     },
     {
       "id": "picture-book-museum",
@@ -452,7 +490,9 @@
       "xhs_query": "深圳图画书博物馆 遛娃 绘本",
       "open_hours": "周二至周日 10:00-18:00",
       "parking": "妇儿大厦停车场",
-      "visited": false
+      "visited": false,
+      "parking_level": "easy",
+      "intensity": "轻松"
     }
   ]
 }

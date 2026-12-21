@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="深圳龙岗上水径出发，每周三更新的周末遛娃推荐。考虑天气、车程与3岁小朋友的节奏，优先推荐没去过的地方。" />
   <title>周末遛娃指南 · 上水径出发</title>
-  <link rel="stylesheet" href="assets/style.css?v=20261221c" />
+  <link rel="stylesheet" href="assets/style.css?v=20261221d" />
 </head>
 <body>
   <div class="page">
@@ -25,6 +25,14 @@
         <a class="tool-btn ghost" href="guide.html">遛娃攻略</a>
         <a class="tool-btn ghost" href="#preference-section">偏好分析</a>
         <span class="sync-status" id="sync-status">云端连接中…</span>
+      </div>
+
+      <div class="filter-bar" id="drive-filter" role="group" aria-label="按车程筛选推荐">
+        <span class="filter-label">车程筛选</span>
+        <button type="button" class="filter-btn is-active" data-drive="all">全部</button>
+        <button type="button" class="filter-btn" data-drive="short">≤15 分钟</button>
+        <button type="button" class="filter-btn" data-drive="mid">16–25 分钟</button>
+        <button type="button" class="filter-btn" data-drive="long">26–35 分钟</button>
       </div>
 
       <section class="days" id="days" aria-live="polite"></section>
@@ -88,7 +96,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
-  <script src="assets/cloud-config.js?v=20261221c"></script>
-  <script src="assets/app.js?v=20261221c"></script>
+  <script src="assets/cloud-config.js?v=20261221d"></script>
+  <script src="assets/app.js?v=20261221d"></script>
 </body>
 </html>

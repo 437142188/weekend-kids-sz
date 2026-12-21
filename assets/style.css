@@ -254,6 +254,77 @@ h1 {
 .badge.cat-mixed { background: #f3efe6; color: #8a7050; }
 .badge.drive { background: var(--accent-soft); color: var(--accent-dark); }
 .badge.visited { background: #f0ece6; color: #9a9085; }
+.badge.half { background: #eef9f4; color: #4c7a63; }
+.badge.park-easy { background: var(--green-soft); color: #547d5c; }
+.badge.park-reserve { background: var(--accent-soft); color: var(--accent-dark); }
+.badge.park-tight { background: #fdeeee; color: #a05555; }
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: -14px 0 22px;
+}
+
+.filter-label { font-size: 12px; color: var(--muted); margin-right: 2px; }
+
+.filter-btn {
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--soft);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 12px;
+}
+
+.filter-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+.filter-empty { margin-top: 10px; }
+
+.pref-match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.pref-match-key { font-size: 11px; color: #a19588; flex: 0 0 auto; }
+
+.pref-tag {
+  font-size: 11px;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-radius: 6px;
+  padding: 2px 7px;
+}
+
+.remind-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.remind-key { font-size: 11px; color: #a19588; flex: 0 0 auto; }
+
+.remind-chip {
+  font-size: 11px;
+  color: #8a6d3b;
+  background: #fdf6e3;
+  border: 1px dashed #e4d5ae;
+  border-radius: 6px;
+  padding: 2px 7px;
+}
 
 .weather-note {
   margin: 12px 0 0;
@@ -616,6 +687,25 @@ h1 {
 }
 
 .guide-filter { margin-bottom: 16px; }
+
+.guide-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.guide-filter-row select {
+  font: inherit;
+  font-size: 13px;
+  color: var(--soft);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  flex: 1 1 120px;
+  min-width: 0;
+}
 
 .guide-filter input,
 .guide-form textarea {

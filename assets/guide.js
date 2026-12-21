@@ -51,6 +51,54 @@
     return "h" + (hash >>> 0).toString(36);
   }
 
+  /* ---------------- 历史攻略筛选：评分 / 类型 / 车程 ---------------- */
+
+  const historyFilters = { rating: "all", type: "all", drive: "all" };
+
+  function sectionType(title) {
+    if (/商场/.test(title)) return "mall";
+    if (/周边/.test(title)) return "trip";
+    return "park";
+  }
+
+  function entryDriveMinutes(entry) {
+    const text = String(entry.content || "");
+    const patterns = [
+      /(?:不堵车|车程|开车|自驾|导航|路上)[：:，,\s]*约?\s*(\d+(?:\.\d+)?)\s*(分钟|小时)/,
+      /(\d+(?:\.\d+)?)\s*(分钟|小时)\s*(?:车程|开车|自驾)/,
+    ];
+    for (const re of patterns) {
+      const match = text.match(re);
+      if (match) {
+        const n = Number(match[1]);
+        return match[2] === "小时" ? Math.round(n * 60) : Math.round(n);
+      }
+    }
+    return null;
+  }
+
+  function matchFilters(section, entry) {
+    const rating = effectiveRating(section, entry);
+    const rf = historyFilters.rating;
+    if (rf === "0" && rating !== 0) return false;
+    if (rf === "low" && !(rating >= 1 && rating <= 2)) return false;
+    if ((rf === "5" || rf === "4" || rf === "3") && rating !== Number(rf)) {
+      return false;
+    }
+    if (historyFilters.type !== "all" && sectionType(section.title) !== historyFilters.type) {
+      return false;
+    }
+    if (historyFilters.drive !== "all") {
+      const minutes = entryDriveMinutes(entry);
+      if (historyFilters.drive === "unknown") return minutes == null;
+      if (minutes == null) return false;
+      if (historyFilters.drive === "short" && minutes > 30) return false;
+      if (historyFilters.drive === "mid" && (minutes <= 30 || minutes > 60)) return false;
+      if (historyFilters.drive === "long" && minutes <= 60) return false;
+    }
+    return true;
+  }
+
   function starIcon(filled) {
     const cls = filled ? "star-icon is-filled" : "star-icon is-empty";
     return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_PATH}"></path></svg>`;
@@ -115,6 +163,7 @@
       .map((section) => {
         const entries = (section.entries || [])
           .filter((entry) => {
+            if (!matchFilters(section, entry)) return false;
             if (!q) return true;
             return (
               entry.name.toLowerCase().includes(q) ||
@@ -134,12 +183,18 @@
             const edited = historyEdits.has(key)
               ? '<span class="entry-cat">已编辑</span>'
               : "";
+            const drive = entryDriveMinutes(entry);
+            const driveChip =
+              drive != null
+                ? `<span class="entry-cat">车程约${drive}分钟</span>`
+                : "";
             return (
               '<details class="guide-entry">' +
               "<summary>" +
               `<strong>${escapeHtml(entry.name)}</strong>` +
               starsHtml(rating) +
               `<span class="entry-cat">${escapeHtml(entry.category || "")}</span>` +
+              driveChip +
               edited +
               `<button type="button" class="mini-btn edit-guide-btn" data-edit-guide="${key}">编辑</button>` +
               "</summary>" +
@@ -266,6 +321,17 @@
   function bindEvents() {
     document.getElementById("guide-search").addEventListener("input", (e) => {
       renderHistory(e.target.value);
+    });
+
+    [
+      ["filter-rating", "rating"],
+      ["filter-type", "type"],
+      ["filter-drive", "drive"],
+    ].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener("change", (e) => {
+        historyFilters[key] = e.target.value;
+        renderHistory(document.getElementById("guide-search").value);
+      });
     });
 
     document.getElementById("open-guide-form").addEventListener("click", () => {

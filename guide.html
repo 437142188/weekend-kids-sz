@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="温馨小家遛娃攻略：历史攻略与之后新增的攻略，全部集中在这里。" />
   <title>温馨小家遛娃攻略</title>
-  <link rel="stylesheet" href="assets/style.css?v=20261221c" />
+  <link rel="stylesheet" href="assets/style.css?v=20261221d" />
 </head>
 <body>
   <div class="page">
@@ -30,6 +30,29 @@
         <h2 class="guide-section-title">历史攻略 <span class="count-pill" id="history-count">0</span></h2>
         <div class="guide-filter">
           <input type="search" id="guide-search" placeholder="搜索地点、停车、备注…" />
+          <div class="guide-filter-row">
+            <select id="filter-rating" aria-label="按评分筛选">
+              <option value="all">全部评分</option>
+              <option value="5">五星</option>
+              <option value="4">四星</option>
+              <option value="3">三星</option>
+              <option value="low">两星及以下</option>
+              <option value="0">未评分</option>
+            </select>
+            <select id="filter-type" aria-label="按类型筛选">
+              <option value="all">全部类型</option>
+              <option value="park">公园 / 场馆</option>
+              <option value="mall">商场 / 街区</option>
+              <option value="trip">周边路线</option>
+            </select>
+            <select id="filter-drive" aria-label="按车程筛选">
+              <option value="all">全部车程</option>
+              <option value="short">≤30 分钟</option>
+              <option value="mid">30–60 分钟</option>
+              <option value="long">&gt;60 分钟</option>
+              <option value="unknown">未注明车程</option>
+            </select>
+          </div>
         </div>
         <div id="history-sections" class="history-sections" aria-live="polite"></div>
       </section>
@@ -92,7 +115,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
-  <script src="assets/cloud-config.js?v=20261221c"></script>
-  <script src="assets/guide.js?v=20261221c"></script>
+  <script src="assets/cloud-config.js?v=20261221d"></script>
+  <script src="assets/guide.js?v=20261221d"></script>
 </body>
 </html>

@@ -44,11 +44,11 @@
         rows: [
           { text: "雨天 / 高温自动优先室内场景", status: "已应用" },
           { text: "推荐卡附停车导航与备用停车场", status: "已应用" },
-          { text: "给推荐卡加偏好标签，一眼看懂适不适合", status: "待确认" },
-          { text: "车程筛选 + 半日 / 强度标识，减少翻卡片", status: "待确认" },
-          { text: "停车分「易停 / 需预约 / 紧张」三级", status: "待确认" },
-          { text: "攻略页按评分 / 类型 / 车程筛选", status: "待确认" },
-          { text: "出发前提醒：防虫、防晒、玩水服、预约", status: "待确认" },
+          { text: "给推荐卡加偏好标签，一眼看懂适不适合", status: "已应用" },
+          { text: "车程筛选 + 半日 / 强度标识，减少翻卡片", status: "已应用" },
+          { text: "停车分「易停 / 需预约 / 紧张」三级", status: "已应用" },
+          { text: "攻略页按评分 / 类型 / 车程筛选", status: "已应用" },
+          { text: "出发前提醒：防虫、防晒、玩水服、预约", status: "已应用" },
         ],
       },
     ],
@@ -291,6 +291,76 @@
     return "mixed";
   }
 
+  /* ---------------- 偏好标签 / 停车分级 / 强度 / 出发提醒 ---------------- */
+
+  const PARKING_LEVELS = {
+    easy: { label: "易停", cls: "park-easy" },
+    reserve: { label: "需预约", cls: "park-reserve" },
+    tight: { label: "紧张", cls: "park-tight" },
+  };
+
+  function parkingLevel(item) {
+    if (item.parking_level && PARKING_LEVELS[item.parking_level]) {
+      return item.parking_level;
+    }
+    const text = String(item.parking || "");
+    if (/预约/.test(text)) return "reserve";
+    if (/较难|紧张|早到/.test(text)) return "tight";
+    return "easy";
+  }
+
+  function preferenceTags(item) {
+    const text = `${(item.tags || []).join(" ")} ${item.why || ""}`;
+    const tags = [];
+    if (/戏水|玩水|浅水|湖|水库/.test(text)) tags.push("亲水");
+    if (/草坪|草地/.test(text)) tags.push("草坪奔跑");
+    if ((item.tags || []).includes("推车友好")) tags.push("推车友好");
+    if (/^免费/.test(String(item.cost || ""))) tags.push("免费低费");
+    if (item.category !== "户外" || /雨天/.test(text)) tags.push("室内兜底");
+    const min = Number(item.drive_min);
+    if (min >= 20 && min <= 35) tags.push("车程甜区");
+    return tags;
+  }
+
+  function departureReminders(item, day) {
+    const text = `${(item.tags || []).join(" ")} ${item.why || ""}`;
+    const outdoor = item.category !== "室内";
+    const rainy = isRainyWeather(day && day.weather);
+    const level = parkingLevel(item);
+    const list = [];
+    if (outdoor && /草坪|草地|沙|农场|郊野|树荫/.test(text)) list.push("防虫喷雾");
+    if (outdoor && !rainy) list.push("防晒帽+防晒");
+    if (/戏水|玩水|浅水/.test(text)) list.push("玩水服+换洗衣物");
+    if (level === "reserve") list.push("提前预约停车");
+    if (level === "tight") list.push("早到占车位");
+    return list;
+  }
+
+  const DRIVE_FILTERS = {
+    all: () => true,
+    short: (m) => m <= 15,
+    mid: (m) => m > 15 && m <= 25,
+    long: (m) => m > 25,
+  };
+  const KEY_DRIVE_FILTER = "kidguide_drive_filter_v1";
+  let driveFilter = "all";
+
+  function driveMinutesOf(item) {
+    const n = Number(item.drive_min);
+    if (Number.isFinite(n) && n > 0) return n;
+    const match = String(item.drive_range || "").match(/(\d+)/);
+    return match ? Number(match[1]) : null;
+  }
+
+  function syncFilterButtons() {
+    document.querySelectorAll("#drive-filter .filter-btn").forEach((btn) => {
+      btn.classList.toggle(
+        "is-active",
+        btn.getAttribute("data-drive") === driveFilter
+      );
+    });
+  }
+
   function weatherPill(day) {
     const w = day.weather;
     const desc = w ? escapeHtml(w.desc) : "天气待定";
@@ -312,12 +382,29 @@
     );
   }
 
-  function cardHtml(item) {
+  function cardHtml(item, day) {
     const tags = (item.tags || [])
       .map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`)
       .join("");
     const note = item.weather_note
       ? `<p class="weather-note">${escapeHtml(item.weather_note)}</p>`
+      : "";
+    const parkInfo = PARKING_LEVELS[parkingLevel(item)];
+    const prefTags = preferenceTags(item);
+    const prefHtml = prefTags.length
+      ? '<div class="pref-match"><span class="pref-match-key">偏好匹配</span>' +
+        prefTags
+          .map((tag) => `<span class="pref-tag">${escapeHtml(tag)}</span>`)
+          .join("") +
+        "</div>"
+      : "";
+    const reminders = departureReminders(item, day);
+    const remindHtml = reminders.length
+      ? '<div class="remind-row"><span class="remind-key">出发提醒</span>' +
+        reminders
+          .map((tip) => `<span class="remind-chip">${escapeHtml(tip)}</span>`)
+          .join("") +
+        "</div>"
       : "";
     const navUrl =
       "https://uri.amap.com/search?keyword=" +
@@ -343,8 +430,11 @@
       '<div class="badges">' +
       `<span class="badge cat-${categoryClass(item.category)}">${escapeHtml(item.category)}</span>` +
       `<span class="badge drive">单程 ${escapeHtml(item.drive_range)}</span>` +
+      `<span class="badge half">半日·${escapeHtml(item.intensity || "轻松")}</span>` +
+      `<span class="badge ${parkInfo.cls}">停车·${parkInfo.label}</span>` +
       (went ? '<span class="badge visited">去过</span>' : "") +
       "</div>" +
+      prefHtml +
       note +
       `<p class="why">${escapeHtml(item.why)}</p>` +
       '<div class="meta">' +
@@ -353,6 +443,7 @@
       '<div class="meta-row"><span class="meta-key">花费</span>' +
       `<span class="meta-value">${escapeHtml(item.cost)}</span></div>` +
       "</div>" +
+      remindHtml +
       `<div class="tags">${tags}</div>` +
       '<div class="links">' +
       `<a class="link" href="${escapeHtml(xhsUrl)}" target="_blank" rel="noopener noreferrer">小红书看看</a>` +
@@ -368,7 +459,15 @@
   }
 
   function dayHtml(day) {
-    const cards = (day.recommendations || []).map(cardHtml).join("");
+    const recs = (day.recommendations || []).filter((item) => {
+      if (driveFilter === "all") return true;
+      const minutes = driveMinutesOf(item);
+      return minutes != null && DRIVE_FILTERS[driveFilter](minutes);
+    });
+    const cards = recs.map((item) => cardHtml(item, day)).join("");
+    const empty = recs.length
+      ? ""
+      : '<p class="section-note filter-empty">当前车程筛选下没有推荐，试试切换筛选。</p>';
     return (
       '<section class="day-block">' +
       '<div class="day-header">' +
@@ -377,6 +476,7 @@
       `<p class="day-summary">${escapeHtml(day.weather_summary)}</p>` +
       "</div>" +
       `<div class="cards">${cards}</div>` +
+      empty +
       "</section>"
     );
   }
@@ -469,6 +569,19 @@
   }
 
   function bindEvents() {
+    document.getElementById("drive-filter").addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      driveFilter = btn.getAttribute("data-drive") || "all";
+      try {
+        localStorage.setItem(KEY_DRIVE_FILTER, driveFilter);
+      } catch (err) {
+        // 隐私模式下忽略持久化失败。
+      }
+      syncFilterButtons();
+      if (rawData) render(rawData);
+    });
+
     document.getElementById("days").addEventListener("change", (e) => {
       if (!e.target.classList.contains("hide-toggle")) return;
       const id = e.target.getAttribute("data-id");
@@ -606,7 +719,11 @@
         .join("") +
       "</div>" +
       '<div class="preference-foot">' +
-      `<span class="preference-pill">已应用 ${doneCount} 项 · 待确认 ${todoCount} 项</span>` +
+      `<span class="preference-pill">${
+        todoCount
+          ? `已应用 ${doneCount} 项 · 待确认 ${todoCount} 项`
+          : `已应用 ${doneCount} 项 · 建议全部落地`
+      }</span>` +
       '<button type="button" class="preference-toggle" id="preference-toggle">收起</button>' +
       "</div>";
 
@@ -713,6 +830,9 @@
             "area",
             "category",
             "drive_range",
+            "drive_min",
+            "parking_level",
+            "intensity",
             "tags",
             "why",
             "cost",
@@ -759,6 +879,13 @@
   }
 
   async function init() {
+    try {
+      const saved = localStorage.getItem(KEY_DRIVE_FILTER);
+      if (saved && DRIVE_FILTERS[saved]) driveFilter = saved;
+    } catch (e) {
+      // 忽略读取失败，使用默认筛选。
+    }
+    syncFilterButtons();
     bindEvents();
     renderPreferences();
     updatePreferenceCount();
