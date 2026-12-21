@@ -504,6 +504,19 @@ h1 {
 
 .preference-row strong { color: var(--text); font-weight: 600; }
 
+.preference-status {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.preference-status.is-done { background: var(--green-soft); color: #547d5c; }
+.preference-status.is-todo { background: var(--accent-soft); color: var(--accent-dark); }
+
 .preference-dot {
   width: 7px;
   height: 7px;

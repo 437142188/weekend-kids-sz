@@ -42,10 +42,13 @@
       {
         title: "体验提升建议",
         rows: [
-          { text: "给推荐卡加偏好标签，一眼看懂适不适合" },
-          { text: "加车程筛选和强度标识，减少翻卡片" },
-          { text: "停车分「易停 / 需预约 / 紧张」三级" },
-          { text: "出发前提醒：防虫、防晒、玩水服、预约" },
+          { text: "雨天 / 高温自动优先室内场景", status: "已应用" },
+          { text: "推荐卡附停车导航与备用停车场", status: "已应用" },
+          { text: "给推荐卡加偏好标签，一眼看懂适不适合", status: "待确认" },
+          { text: "车程筛选 + 半日 / 强度标识，减少翻卡片", status: "待确认" },
+          { text: "停车分「易停 / 需预约 / 紧张」三级", status: "待确认" },
+          { text: "攻略页按评分 / 类型 / 车程筛选", status: "待确认" },
+          { text: "出发前提醒：防虫、防晒、玩水服、预约", status: "待确认" },
         ],
       },
     ],
@@ -564,10 +567,15 @@
 
   function preferenceRowHtml(row) {
     const lead = row.lead ? `<strong>${escapeHtml(row.lead)}</strong> · ` : "";
+    const chip = row.status
+      ? `<span class="preference-status ${
+          row.status === "已应用" ? "is-done" : "is-todo"
+        }">${escapeHtml(row.status)}</span>`
+      : "";
     return (
       '<div class="preference-row">' +
       '<span class="preference-dot"></span>' +
-      `<span>${lead}${escapeHtml(row.text)}</span>` +
+      `<span>${lead}${escapeHtml(row.text)}${chip}</span>` +
       "</div>"
     );
   }
@@ -575,6 +583,11 @@
   function renderPreferences() {
     const wrap = document.getElementById("preference-content");
     if (!wrap) return;
+    const statusRows = PREFERENCE_DATA.groups
+      .reduce((all, group) => all.concat(group.rows), [])
+      .filter((row) => row.status);
+    const doneCount = statusRows.filter((r) => r.status === "已应用").length;
+    const todoCount = statusRows.filter((r) => r.status === "待确认").length;
     wrap.innerHTML =
       '<div class="preference-head">' +
       "<h2>我们的遛娃偏好</h2>" +
@@ -593,7 +606,7 @@
         .join("") +
       "</div>" +
       '<div class="preference-foot">' +
-      '<span class="preference-pill">已应用 4 项 · 待确认 3 项</span>' +
+      `<span class="preference-pill">已应用 ${doneCount} 项 · 待确认 ${todoCount} 项</span>` +
       '<button type="button" class="preference-toggle" id="preference-toggle">收起</button>' +
       "</div>";
 
