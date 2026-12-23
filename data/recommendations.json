@@ -1,25 +1,31 @@
 {
-  "generated_at": "2026-12-21T17:51:44+08:00",
+  "generated_at": "2026-12-23T09:21:19+08:00",
   "week_label": "12月26日 - 12月27日",
   "home": "深圳龙岗上水径",
   "weather_source": "Open-Meteo（周三预报，出发前请复核实时天气）",
-  "trip_note": "单程车程均为预估，周末可能更久；下雨天已优先推荐室内场所。",
-  "family_requests": [],
+  "trip_note": "单程车程均为预估，周末可能更久；下雨天已优先推荐室内场所。 已参考 1 条家人留言。",
+  "family_requests": [
+    {
+      "content": "太小的社区类公园不要推荐",
+      "author": "小梦",
+      "matched_places": []
+    }
+  ],
   "days": [
     {
       "date": "2026-12-26",
       "weekday": "周六",
       "label": "12月26日",
       "weather": {
-        "code": 51,
-        "desc": "小毛毛雨",
-        "outdoor_ok": false,
-        "temp_max": 14.9,
-        "temp_min": 7.0,
-        "rain_prob": 8,
-        "wind_max": 18.3
+        "code": 3,
+        "desc": "阴",
+        "outdoor_ok": true,
+        "temp_max": 14.8,
+        "temp_min": 6.5,
+        "rain_prob": 1,
+        "wind_max": 17.8
       },
-      "weather_summary": "小毛毛雨，最高 15℃，降水概率约 8%，适合带娃出门。",
+      "weather_summary": "阴，最高 15℃，降水概率约 1%，适合带娃出门。",
       "recommendations": [
         {
           "id": "luxinyuan",
@@ -45,7 +51,7 @@
           "visited": false,
           "parking_level": "easy",
           "intensity": "轻松",
-          "weather_note": "",
+          "weather_note": "天气晴好，户外正合适",
           "visited_before": false,
           "rank": 1,
           "xhs_link": "https://www.xiaohongshu.com/search_result?keyword=%E9%B9%BF%E9%A6%A8%E5%9B%AD%20%E4%B8%8A%E6%B0%B4%E5%BE%84%20%E9%81%9B%E5%A8%83"
@@ -73,7 +79,7 @@
           "visited": false,
           "parking_level": "easy",
           "intensity": "轻松",
-          "weather_note": "",
+          "weather_note": "天气晴好，户外正合适",
           "visited_before": false,
           "rank": 2,
           "xhs_link": "https://www.xiaohongshu.com/search_result?keyword=%E4%B8%8B%E6%B0%B4%E5%BE%84%E5%85%AC%E5%9B%AD%20%E9%81%9B%E5%A8%83"
@@ -101,7 +107,7 @@
           "visited": false,
           "parking_level": "easy",
           "intensity": "轻松",
-          "weather_note": "",
+          "weather_note": "天气晴好，户外正合适",
           "visited_before": false,
           "rank": 3,
           "xhs_link": "https://www.xiaohongshu.com/search_result?keyword=%E5%B8%83%E5%90%89%E5%85%AC%E5%9B%AD%20%E9%81%9B%E5%A8%83%20%E5%9B%AD%E6%9E%97"
@@ -128,7 +134,7 @@
           "visited": false,
           "parking_level": "tight",
           "intensity": "轻松",
-          "weather_note": "",
+          "weather_note": "天气晴好，户外正合适",
           "visited_before": false,
           "rank": 4,
           "xhs_link": "https://www.xiaohongshu.com/search_result?keyword=%E5%B8%83%E5%90%89%E6%80%9D%E6%B8%85%E5%85%AC%E5%9B%AD%20%E5%84%BF%E7%AB%A5%E6%B8%B8%E4%B9%90"
@@ -155,7 +161,7 @@
           "visited": false,
           "parking_level": "tight",
           "intensity": "轻松",
-          "weather_note": "",
+          "weather_note": "天气晴好，户外正合适",
           "visited_before": false,
           "rank": 5,
           "xhs_link": "https://www.xiaohongshu.com/search_result?keyword=%E6%9D%BE%E7%9F%B3%E8%B7%AF%E7%A4%BE%E5%8C%BA%E5%85%AC%E5%9B%AD%20%E9%81%9B%E5%A8%83"
@@ -183,7 +189,7 @@
           "visited": false,
           "parking_level": "easy",
           "intensity": "适中",
-          "weather_note": "",
+          "weather_note": "天气晴好，户外正合适",
           "visited_before": false,
           "rank": 6,
           "xhs_link": "https://www.xiaohongshu.com/search_result?keyword=%E6%B1%82%E6%B0%B4%E5%B1%B1%E5%85%AC%E5%9B%AD%20%E9%81%9B%E5%A8%83%20%E7%BC%86%E8%BD%A6"
@@ -198,12 +204,12 @@
         "code": 0,
         "desc": "晴",
         "outdoor_ok": true,
-        "temp_max": 14.8,
-        "temp_min": 5.3,
+        "temp_max": 14.2,
+        "temp_min": 5.0,
         "rain_prob": 0,
-        "wind_max": 15.7
+        "wind_max": 16.0
       },
-      "weather_summary": "晴，最高 15℃，降水概率约 0%，适合带娃出门。",
+      "weather_summary": "晴，最高 14℃，降水概率约 0%，适合带娃出门。",
       "recommendations": [
         {
           "id": "songshi-park",
