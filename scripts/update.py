@@ -232,6 +232,46 @@ def request_matches(place: dict, content: str) -> bool:
     return False
 
 
+# 排除类留言：识别「不要 / 别 / 不想…」等否定诉求，把命中的地点从候选中剔除。
+NEGATIVE_WORDS = (
+    "不要", "别推", "别去", "别安排", "不想", "不推荐", "不想要",
+    "排除", "避开", "去掉", "不再", "不喜欢", "不想去", "别推荐",
+)
+
+
+def is_negative_request(content: str) -> bool:
+    content = str(content or "")
+    return any(w in content for w in NEGATIVE_WORDS)
+
+
+def request_excludes(place: dict, content: str) -> bool:
+    """判断某条「排除类」留言是否应剔除该地点。"""
+    content = str(content or "")
+    if not content.strip() or not is_negative_request(content):
+        return False
+    # 点名地点：留言里直接出现地点名
+    if place.get("name") and place["name"] in content:
+        return True
+    # 小型社区 / 口袋公园
+    if any(t in content for t in ("社区", "太小", "小公园", "口袋公园", "太小了")):
+        if place.get("scale") == "community_small":
+            return True
+    # 商场 / 室内
+    if "商场" in content and "商场" in " ".join(place.get("tags", [])):
+        return True
+    if "室内" in content and place.get("category") == "室内":
+        return True
+    # 太远 / 车程久
+    if any(t in content for t in ("太远", "远一点", "别太远", "开太久", "路程远")):
+        if place.get("drive_min", 0) > 30:
+            return True
+    # 收费 / 贵
+    if any(t in content for t in ("收费", "太贵", "要门票", "花钱")):
+        if not str(place.get("cost", "")).startswith("免费"):
+            return True
+    return False
+
+
 def score_place(place: dict, weather: dict | None, date_key: str,
                 posts: list[dict], visited_names: set[str],
                 requests: list[dict] | None = None) -> tuple[int, list[str]]:
@@ -264,9 +304,12 @@ def score_place(place: dict, weather: dict | None, date_key: str,
         score -= 80
         notes.append("去过，优先让位")
 
-    # 家人留言：命中的需求加分（最多按 2 条计），点名想去的额外提示
+    # 家人留言：正向需求命中加分（最多按 2 条计）；排除类留言不在此加分，
+    # 而是在 build_day 里直接把命中地点剔除。
     matched_requests = [
-        r for r in (requests or []) if request_matches(place, r.get("content", ""))
+        r for r in (requests or [])
+        if not is_negative_request(r.get("content", ""))
+        and request_matches(place, r.get("content", ""))
     ]
     if matched_requests:
         score += min(len(matched_requests), 2) * 30
@@ -298,6 +341,16 @@ def build_day(date: datetime.date, weather: dict | None, places: list[dict],
               posts: list[dict], link_map: dict[str, str], visited_names: set[str],
               exclude_ids: set[str] | None = None,
               requests: list[dict] | None = None) -> dict:
+    # 排除类留言：把「不要推荐…」命中的地点直接从候选中剔除
+    negative_requests = [
+        r for r in (requests or []) if is_negative_request(r.get("content", ""))
+    ]
+    if negative_requests:
+        places = [
+            p for p in places
+            if not any(request_excludes(p, r.get("content", "")) for r in negative_requests)
+        ]
+
     scored = []
     for place in places:
         score, notes = score_place(place, weather, date.isoformat(), posts,
@@ -380,17 +433,22 @@ def main() -> None:
             if p["id"] not in seen_ids:
                 seen_ids.add(p["id"])
                 chosen_places.append(p)
-    family_requests = [
-        {
-            "content": r.get("content", ""),
-            "author": r.get("author", "家人"),
-            "matched_places": [
-                p["name"] for p in chosen_places
-                if request_matches(p, r.get("content", ""))
-            ],
-        }
-        for r in requests
-    ]
+    family_requests = []
+    for r in requests:
+        content = r.get("content", "")
+        entry = {"content": content, "author": r.get("author", "家人")}
+        if is_negative_request(content):
+            # 排除类留言：列出全库中被这条留言剔除的地点
+            entry["kind"] = "exclude"
+            entry["excluded_places"] = [
+                p["name"] for p in places if request_excludes(p, content)
+            ]
+        else:
+            entry["kind"] = "include"
+            entry["matched_places"] = [
+                p["name"] for p in chosen_places if request_matches(p, content)
+            ]
+        family_requests.append(entry)
 
     trip_note = "单程车程均为预估，周末可能更久；下雨天已优先推荐室内场所。"
     if family_requests:
@@ -411,7 +469,10 @@ def main() -> None:
     )
     print(f"[update] 已生成 {OUTPUT_PATH}，周末：{payload['week_label']}")
     for r in family_requests:
-        print(f"  留言「{r['content']}」-> {'、'.join(r['matched_places']) or '本周未匹配'}")
+        if r.get("kind") == "exclude":
+            print(f"  留言「{r['content']}」-> 已避开 {'、'.join(r['excluded_places']) or '无'}")
+        else:
+            print(f"  留言「{r['content']}」-> {'、'.join(r['matched_places']) or '本周未匹配'}")
     for day in days:
         print(f"  {day['weekday']} {day['label']}：{day['weather_summary']}")
         print("    " + "、".join(

@@ -547,6 +547,7 @@ h1 {
 }
 .requests-note-content { color: #7b5a43; }
 .requests-note-match { color: #547d5c; }
+.requests-note-match.is-exclude { color: #b06a3b; }
 
 .record-list { display: grid; gap: 8px; margin: 14px 0; }
 

@@ -401,13 +401,22 @@
     }
     const rows = list
       .map((r) => {
-        const matched = (r.matched_places || []).join("、");
+        let detail;
+        if (r.kind === "exclude" || (r.excluded_places && r.excluded_places.length)) {
+          const excluded = (r.excluded_places || []).join("、");
+          detail = excluded
+            ? `<span class="requests-note-match is-exclude">已避开：${escapeHtml(excluded)}</span>`
+            : '<span class="requests-note-match">本周推荐里没有这类地点</span>';
+        } else {
+          const matched = (r.matched_places || []).join("、");
+          detail = matched
+            ? `<span class="requests-note-match">已安排：${escapeHtml(matched)}</span>`
+            : '<span class="requests-note-match">暂未匹配到合适地点，会继续留意</span>';
+        }
         return (
           '<div class="requests-note-row">' +
           `<span class="requests-note-content">「${escapeHtml(r.content)}」</span>` +
-          (matched
-            ? `<span class="requests-note-match">已安排：${escapeHtml(matched)}</span>`
-            : '<span class="requests-note-match">暂未匹配到合适地点，会继续留意</span>') +
+          detail +
           "</div>"
         );
       })

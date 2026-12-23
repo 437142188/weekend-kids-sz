@@ -4,7 +4,7 @@
     "lat": 22.62256,
     "lon": 114.10024
   },
-  "note": "单程车程为人工校核的预估区间，周末拥堵时请预留余量。visited=true 表示攻略中记录已去过，生成推荐时会降权。parking 为自驾停车建议；parking_level 为停车三级（easy 易停 / reserve 需预约 / tight 紧张）；intensity 为半日行程强度（轻松 / 适中）。",
+  "note": "单程车程为人工校核的预估区间，周末拥堵时请预留余量。visited=true 表示攻略中记录已去过，生成推荐时会降权。parking 为自驾停车建议；parking_level 为停车三级（easy 易停 / reserve 需预约 / tight 紧张）；intensity 为半日行程强度（轻松 / 适中）；scale 为地点规模（community_small 小型社区公园 / medium 中型 / large 大型），供排除类留言匹配。",
   "places": [
     {
       "id": "luxinyuan",
@@ -29,7 +29,8 @@
       "parking": "周边社区路侧停车位，周末较宽松",
       "visited": false,
       "parking_level": "easy",
-      "intensity": "轻松"
+      "intensity": "轻松",
+      "scale": "community_small"
     },
     {
       "id": "xiashuijing-park",
@@ -53,7 +54,8 @@
       "parking": "吉华路沿线停车位或社区停车场",
       "visited": false,
       "parking_level": "easy",
-      "intensity": "轻松"
+      "intensity": "轻松",
+      "scale": "community_small"
     },
     {
       "id": "songshi-park",
@@ -76,7 +78,8 @@
       "parking": "上水径地铁站周边停车位",
       "visited": false,
       "parking_level": "tight",
-      "intensity": "轻松"
+      "intensity": "轻松",
+      "scale": "community_small"
     },
     {
       "id": "bantian-vanke",
@@ -101,7 +104,8 @@
       "parking": "商场地下停车场，车位充足",
       "visited": true,
       "parking_level": "easy",
-      "intensity": "轻松"
+      "intensity": "轻松",
+      "scale": "large"
     },
     {
       "id": "buji-park",
@@ -125,7 +129,8 @@
       "parking": "金鹏路沿线停车位或周边商业停车场",
       "visited": false,
       "parking_level": "easy",
-      "intensity": "轻松"
+      "intensity": "轻松",
+      "scale": "medium"
     },
     {
       "id": "shiyaling",
@@ -149,7 +154,8 @@
       "parking": "停车较难，建议停石芽岭信义体育公园停车场",
       "visited": true,
       "parking_level": "tight",
-      "intensity": "适中"
+      "intensity": "适中",
+      "scale": "large"
     },
     {
       "id": "sanlian",
@@ -175,7 +181,8 @@
       "parking": "导航「三联郊野公园护林站」，园内免费停车，周末需早到",
       "visited": true,
       "parking_level": "tight",
-      "intensity": "适中"
+      "intensity": "适中",
+      "scale": "large"
     },
     {
       "id": "buji-mixc",
@@ -200,7 +207,8 @@
       "parking": "布吉万象汇地下停车场",
       "visited": false,
       "parking_level": "easy",
-      "intensity": "轻松"
+      "intensity": "轻松",
+      "scale": "large"
     },
     {
       "id": "siqing-park",
@@ -223,7 +231,8 @@
       "parking": "周边路侧停车位",
       "visited": false,
       "parking_level": "tight",
-      "intensity": "轻松"
+      "intensity": "轻松",
+      "scale": "community_small"
     },
     {
       "id": "xuezhujing",
@@ -247,7 +256,8 @@
       "parking": "停下雪村停车场，车位紧张需早到",
       "visited": true,
       "parking_level": "tight",
-      "intensity": "轻松"
+      "intensity": "轻松",
+      "scale": "medium"
     },
     {
       "id": "cocopark-bantian",
@@ -272,7 +282,8 @@
       "parking": "星河WORLD地下停车场",
       "visited": false,
       "parking_level": "easy",
-      "intensity": "轻松"
+      "intensity": "轻松",
+      "scale": "large"
     },
     {
       "id": "qiushuishan",
@@ -296,7 +307,8 @@
       "parking": "公园门口停车场",
       "visited": false,
       "parking_level": "easy",
-      "intensity": "适中"
+      "intensity": "适中",
+      "scale": "large"
     },
     {
       "id": "gankeng",
@@ -321,7 +333,8 @@
       "parking": "导航「甘坑古镇停车场」",
       "visited": true,
       "parking_level": "easy",
-      "intensity": "适中"
+      "intensity": "适中",
+      "scale": "large"
     },
     {
       "id": "unihome",
@@ -345,7 +358,8 @@
       "parking": "壹方天地地下停车场",
       "visited": false,
       "parking_level": "easy",
-      "intensity": "轻松"
+      "intensity": "轻松",
+      "scale": "large"
     },
     {
       "id": "shenzhen-art-museum",
@@ -369,7 +383,8 @@
       "parking": "深圳美术馆地下停车场",
       "visited": true,
       "parking_level": "easy",
-      "intensity": "轻松"
+      "intensity": "轻松",
+      "scale": "large"
     },
     {
       "id": "shenzhen-museum",
@@ -393,7 +408,8 @@
       "parking": "市民广场停车场",
       "visited": false,
       "parking_level": "easy",
-      "intensity": "轻松"
+      "intensity": "轻松",
+      "scale": "large"
     },
     {
       "id": "lg-children-park",
@@ -418,7 +434,8 @@
       "parking": "公园停车场需预约，对面小区停车便宜",
       "visited": true,
       "parking_level": "reserve",
-      "intensity": "适中"
+      "intensity": "适中",
+      "scale": "large"
     },
     {
       "id": "moat-city",
@@ -442,7 +459,8 @@
       "parking": "中心书城地下停车场",
       "visited": true,
       "parking_level": "easy",
-      "intensity": "轻松"
+      "intensity": "轻松",
+      "scale": "large"
     },
     {
       "id": "dayun-tiandi",
@@ -467,7 +485,8 @@
       "parking": "优先停大运天地 P3 停车场",
       "visited": true,
       "parking_level": "easy",
-      "intensity": "轻松"
+      "intensity": "轻松",
+      "scale": "large"
     },
     {
       "id": "picture-book-museum",
@@ -492,7 +511,8 @@
       "parking": "妇儿大厦停车场",
       "visited": false,
       "parking_level": "easy",
-      "intensity": "轻松"
+      "intensity": "轻松",
+      "scale": "large"
     }
   ]
 }
