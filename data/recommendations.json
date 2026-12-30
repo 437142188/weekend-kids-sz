@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-23T16:56:44+08:00",
-  "week_label": "12月26日 - 12月27日",
+  "generated_at": "2026-12-30T15:31:55+08:00",
+  "week_label": "1月2日 - 1月3日",
   "home": "深圳龙岗上水径",
   "weather_source": "Open-Meteo（周三预报，出发前请复核实时天气）",
   "trip_note": "单程车程均为预估，周末可能更久；下雨天已优先推荐室内场所。 已参考 1 条家人留言。",
@@ -19,19 +19,19 @@
   ],
   "days": [
     {
-      "date": "2026-12-26",
+      "date": "2027-01-02",
       "weekday": "周六",
-      "label": "12月26日",
+      "label": "1月2日",
       "weather": {
         "code": 3,
         "desc": "阴",
         "outdoor_ok": true,
-        "temp_max": 14.6,
-        "temp_min": 7.4,
-        "rain_prob": 2,
-        "wind_max": 17.8
+        "temp_max": 16.5,
+        "temp_min": 10.6,
+        "rain_prob": 0,
+        "wind_max": 11.3
       },
-      "weather_summary": "阴，最高 15℃，降水概率约 2%，适合带娃出门。",
+      "weather_summary": "阴，最高 16℃，降水概率约 0%，适合带娃出门。",
       "recommendations": [
         {
           "id": "buji-park",
@@ -213,49 +213,20 @@
       ]
     },
     {
-      "date": "2026-12-27",
+      "date": "2027-01-03",
       "weekday": "周日",
-      "label": "12月27日",
+      "label": "1月3日",
       "weather": {
-        "code": 0,
-        "desc": "晴",
+        "code": 1,
+        "desc": "晴间多云",
         "outdoor_ok": true,
-        "temp_max": 14.0,
-        "temp_min": 4.8,
+        "temp_max": 18.2,
+        "temp_min": 8.5,
         "rain_prob": 0,
-        "wind_max": 14.8
+        "wind_max": 9.0
       },
-      "weather_summary": "晴，最高 14℃，降水概率约 0%，适合带娃出门。",
+      "weather_summary": "晴间多云，最高 18℃，降水概率约 0%，适合带娃出门。",
       "recommendations": [
-        {
-          "id": "shiyaling",
-          "name": "石芽岭公园",
-          "area": "龙岗·布吉",
-          "category": "户外",
-          "drive_min": 12,
-          "drive_range": "10-15分钟",
-          "tags": [
-            "免费",
-            "玩沙",
-            "放风筝",
-            "山顶视野"
-          ],
-          "age_fit": 4,
-          "why": "有大片草地可以玩沙放风筝，山顶能俯瞰布吉，坡度平缓，三岁孩子也能走一段。",
-          "cost": "免费",
-          "nav_query": "石芽岭公园",
-          "xhs_query": "石芽岭公园 遛娃 玩沙",
-          "open_hours": "8:00-17:00",
-          "parking": "停车较难，建议停石芽岭信义体育公园停车场",
-          "visited": true,
-          "parking_level": "tight",
-          "intensity": "适中",
-          "scale": "large",
-          "weather_note": "天气晴好，户外正合适；去过，优先让位",
-          "visited_before": true,
-          "rank": 1,
-          "xhs_link": "https://www.xiaohongshu.com/search_result?keyword=%E7%9F%B3%E8%8A%BD%E5%B2%AD%E5%85%AC%E5%9B%AD%20%E9%81%9B%E5%A8%83%20%E7%8E%A9%E6%B2%99"
-        },
         {
           "id": "sanlian",
           "name": "三联郊野公园",
@@ -284,37 +255,37 @@
           "scale": "large",
           "weather_note": "天气晴好，户外正合适；去过，优先让位",
           "visited_before": true,
-          "rank": 2,
+          "rank": 1,
           "xhs_link": "https://www.xiaohongshu.com/search_result?keyword=%E4%B8%89%E8%81%94%E9%83%8A%E9%87%8E%E5%85%AC%E5%9B%AD%20%E9%81%9B%E5%A8%83%20%E8%8D%89%E5%9D%AA%20%E9%AB%98%E9%93%81"
         },
         {
-          "id": "xuezhujing",
-          "name": "雪竹径公园",
-          "area": "龙岗·坂田",
+          "id": "shiyaling",
+          "name": "石芽岭公园",
+          "area": "龙岗·布吉",
           "category": "户外",
-          "drive_min": 18,
-          "drive_range": "15-20分钟",
+          "drive_min": 12,
+          "drive_range": "10-15分钟",
           "tags": [
             "免费",
-            "半山半湖",
-            "绿道",
-            "推车友好"
+            "玩沙",
+            "放风筝",
+            "山顶视野"
           ],
           "age_fit": 4,
-          "why": "依托水库的半山半湖景观，绿道平缓，湖边散步看风景，节奏轻松。",
+          "why": "有大片草地可以玩沙放风筝，山顶能俯瞰布吉，坡度平缓，三岁孩子也能走一段。",
           "cost": "免费",
-          "nav_query": "雪竹径公园",
-          "xhs_query": "雪竹径公园 遛娃",
-          "open_hours": "6:00-23:00",
-          "parking": "停下雪村停车场，车位紧张需早到",
+          "nav_query": "石芽岭公园",
+          "xhs_query": "石芽岭公园 遛娃 玩沙",
+          "open_hours": "8:00-17:00",
+          "parking": "停车较难，建议停石芽岭信义体育公园停车场",
           "visited": true,
           "parking_level": "tight",
-          "intensity": "轻松",
-          "scale": "medium",
+          "intensity": "适中",
+          "scale": "large",
           "weather_note": "天气晴好，户外正合适；去过，优先让位",
           "visited_before": true,
-          "rank": 3,
-          "xhs_link": "https://www.xiaohongshu.com/search_result?keyword=%E9%9B%AA%E7%AB%B9%E5%BE%84%E5%85%AC%E5%9B%AD%20%E9%81%9B%E5%A8%83"
+          "rank": 2,
+          "xhs_link": "https://www.xiaohongshu.com/search_result?keyword=%E7%9F%B3%E8%8A%BD%E5%B2%AD%E5%85%AC%E5%9B%AD%20%E9%81%9B%E5%A8%83%20%E7%8E%A9%E6%B2%99"
         },
         {
           "id": "gankeng",
@@ -343,7 +314,7 @@
           "scale": "large",
           "weather_note": "天气晴好，户外正合适；去过，优先让位",
           "visited_before": true,
-          "rank": 4,
+          "rank": 3,
           "xhs_link": "https://www.xiaohongshu.com/search_result?keyword=%E7%94%98%E5%9D%91%E5%8F%A4%E9%95%87%20%E5%B0%8F%E5%87%89%E5%B8%BD%E5%86%9C%E5%9C%BA%20%E9%81%9B%E5%A8%83"
         },
         {
@@ -373,8 +344,37 @@
           "scale": "large",
           "weather_note": "天气晴好，户外正合适；去过，优先让位",
           "visited_before": true,
-          "rank": 5,
+          "rank": 4,
           "xhs_link": "https://www.xiaohongshu.com/search_result?keyword=%E9%BE%99%E5%B2%97%E5%84%BF%E7%AB%A5%E5%85%AC%E5%9B%AD%203%E5%B2%81%20%E9%81%9B%E5%A8%83%20%E5%85%8D%E8%B4%B9"
+        },
+        {
+          "id": "xuezhujing",
+          "name": "雪竹径公园",
+          "area": "龙岗·坂田",
+          "category": "户外",
+          "drive_min": 18,
+          "drive_range": "15-20分钟",
+          "tags": [
+            "免费",
+            "半山半湖",
+            "绿道",
+            "推车友好"
+          ],
+          "age_fit": 4,
+          "why": "依托水库的半山半湖景观，绿道平缓，湖边散步看风景，节奏轻松。",
+          "cost": "免费",
+          "nav_query": "雪竹径公园",
+          "xhs_query": "雪竹径公园 遛娃",
+          "open_hours": "6:00-23:00",
+          "parking": "停下雪村停车场，车位紧张需早到",
+          "visited": true,
+          "parking_level": "tight",
+          "intensity": "轻松",
+          "scale": "medium",
+          "weather_note": "天气晴好，户外正合适；去过，优先让位",
+          "visited_before": true,
+          "rank": 5,
+          "xhs_link": "https://www.xiaohongshu.com/search_result?keyword=%E9%9B%AA%E7%AB%B9%E5%BE%84%E5%85%AC%E5%9B%AD%20%E9%81%9B%E5%A8%83"
         },
         {
           "id": "dayun-tiandi",
